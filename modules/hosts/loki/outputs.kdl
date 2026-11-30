@@ -7,6 +7,7 @@ output "DP-1" {
     hot-corners {
         off
     }
+    variable-refresh-rate on-demand=true
 }
 
 // output "DP-2" {

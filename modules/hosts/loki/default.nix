@@ -13,7 +13,6 @@
       profile-development
       profile-gaming
       user-jx
-      jellyfin
     ];
 
     networking.hostName = "loki";

@@ -84,3 +84,16 @@ window-rule {
     geometry-corner-radius 10
     clip-to-geometry true
 }
+
+window-rule {
+    match app-id="^spyglass$"
+    open-floating true
+    default-column-width { fixed 200; }
+    default-window-height { proportion 0.8; }
+    default-floating-position x=0 y=0 relative-to="left"
+    geometry-corner-radius 26
+    background-effect {
+        blur false
+        xray false
+    }
+}
