@@ -255,26 +255,6 @@
         "url": "https://flakehub.com/f/cachix/git-hooks.nix/0.1.941"
       }
     },
-    "hytale-launcher": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1795546920,
-        "narHash": "sha256-nudRmZ8RqT67xGQqjjw5/pK7GijqmeokS8ELTirXMcM=",
-        "owner": "JPyke3",
-        "repo": "hytale-launcher-nix",
-        "rev": "84f95fb9c9e949e1b55223916ee182a82d7ed1b8",
-        "type": "github"
-      },
-      "original": {
-        "owner": "JPyke3",
-        "repo": "hytale-launcher-nix",
-        "type": "github"
-      }
-    },
     "import-tree": {
       "locked": {
         "lastModified": 1788467110,
@@ -522,7 +502,6 @@
         "disko": "disko",
         "flake-file": "flake-file",
         "flake-parts": "flake-parts_2",
-        "hytale-launcher": "hytale-launcher",
         "import-tree": "import-tree",
         "llm-agents": "llm-agents",
         "niri": "niri",
