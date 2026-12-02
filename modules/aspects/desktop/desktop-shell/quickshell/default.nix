@@ -23,10 +23,6 @@
       environment.systemPackages = [ shell ];
       local.wrappers.niri.settings = {
         spawn-at-startup = [ [ qs "--no-duplicate" ] ];
-        binds."Mod+B" = {
-          _attrs = { repeat = false; hotkey-overlay-title = "Cycle bar visibility"; };
-          spawn = [ qs "ipc" "call" "bar" "toggle" ];
-        };
         binds."Mod+D" = {
           _attrs = { repeat = false; hotkey-overlay-title = "Open application launcher"; };
           spawn = [ qs "ipc" "call" "launcher" "toggle" ];

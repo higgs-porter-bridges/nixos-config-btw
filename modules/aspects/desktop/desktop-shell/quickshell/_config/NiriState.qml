@@ -7,7 +7,7 @@ Scope {
     property var workspaces: []
     property var activeByOutput: ({})
     property var windowByWorkspace: ({})
-    property var apps: ({})
+    property var windowTitles: ({})
     property string focusedOutput: ""
 
     function focusWorkspace(id) {
@@ -35,16 +35,17 @@ Scope {
             const change = event.WorkspaceActiveWindowChanged
             windowByWorkspace = Object.assign({}, windowByWorkspace, {[change.workspace_id]: change.active_window_id})
         } else if (event.WindowsChanged) {
-            const names = {}
-            for (const w of event.WindowsChanged.windows) names[w.id] = w.app_id
-            apps = names
+            const titles = {}
+            for (const w of event.WindowsChanged.windows) titles[w.id] = w.title || w.app_id || ""
+            windowTitles = titles
         } else if (event.WindowOpenedOrChanged) {
             const w = event.WindowOpenedOrChanged.window
-            if (apps[w.id] !== w.app_id) apps = Object.assign({}, apps, {[w.id]: w.app_id})
+            const title = w.title || w.app_id || ""
+            if (windowTitles[w.id] !== title) windowTitles = Object.assign({}, windowTitles, {[w.id]: title})
         } else if (event.WindowClosed) {
-            const names = Object.assign({}, apps)
-            delete names[event.WindowClosed.id]
-            apps = names
+            const titles = Object.assign({}, windowTitles)
+            delete titles[event.WindowClosed.id]
+            windowTitles = titles
         }
     }
 

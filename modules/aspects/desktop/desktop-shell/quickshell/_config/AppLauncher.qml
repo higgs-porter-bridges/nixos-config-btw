@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 import "Palette.js" as Palette
@@ -15,13 +16,16 @@ PanelWindow {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
     BackgroundEffect.blurRegion: Region { item: card; radius: card.radius }
 
+    property bool browseAll: false
+    readonly property string query: search.text.trim().toLowerCase()
+    readonly property bool showResults: query.length > 0 || browseAll
+
     function openOn(output) {
         if (!output) return
         screen = output
+        browseAll = false
         search.clear()
         visible = true
-        list.currentIndex = list.count ? 0 : -1
-        list.positionViewAtBeginning()
         search.forceActiveFocus()
     }
 
@@ -36,8 +40,7 @@ PanelWindow {
     }
 
     readonly property var matches: {
-        if (!visible) return []
-        const query = search.text.trim().toLowerCase()
+        if (!visible || !showResults) return []
         const words = query.split(/\s+/)
         const apps = DesktopEntries.applications.values.filter(app => {
             const fields = [app.name, app.genericName, app.id, ...app.keywords].join(" ").toLowerCase()
@@ -55,56 +58,88 @@ PanelWindow {
             if (!card.contains(mapToItem(card, mouse.x, mouse.y))) launcher.visible = false
         }
     }
+    RectangularShadow {
+        anchors.fill: card
+        radius: card.radius
+        blur: 28
+        offset.y: 8
+        color: Qt.alpha(Palette.bg0, 0.6)
+    }
+
     Rectangle {
         id: card
-        readonly property int rowHeight: 40
-        readonly property int maxListHeight: Math.max(rowHeight, Math.min(6 * rowHeight, launcher.height - 100))
+        readonly property int fieldHeight: 66
+        readonly property int rowHeight: 48
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(8, (launcher.height - 64 - maxListHeight) / 2)
-        width: Math.min(440, launcher.width - 24)
-        height: 64 + (list.count ? list.height : empty.height)
-        radius: 12
-        color: Qt.alpha(Palette.surface, 0.94)
-        border.color: Qt.alpha(Palette.border, 0.78)
+        width: Math.min(640, launcher.width - 32)
+        y: Math.max(8, Math.min(launcher.height * 0.30, (launcher.height - fieldHeight) / 2))
+        height: fieldHeight + (launcher.showResults ? 16 + (list.count ? list.height : empty.height) : 0)
+        radius: 18
+        color: Qt.alpha(Palette.surface, 0.96)
+        border.color: Palette.border
 
         BarText {
             id: searchIcon
-            x: 18
-            height: 52
+            x: 22
+            height: card.fieldHeight
             text: ""
             font.family: "0xProto Nerd Font"
-            font.pixelSize: 17
-            color: Palette.accent
+            font.pixelSize: 24
+            font.weight: Font.Normal
+            color: Palette.secondary
         }
         TextField {
             id: search
-            anchors { left: searchIcon.right; leftMargin: 12; right: parent.right; rightMargin: 16 }
-            height: 52
+            anchors { left: searchIcon.right; leftMargin: 16; right: browse.left; rightMargin: 12 }
+            height: card.fieldHeight
             padding: 0
             background: null
             placeholderText: "Search applications"
             Accessible.name: placeholderText
             font.family: "Noto Sans"
-            font.pixelSize: 16
+            font.pixelSize: 24
             color: Palette.foreground
             placeholderTextColor: Palette.secondary
-            selectionColor: Palette.selection
-            selectedTextColor: Palette.foreground
+            selectionColor: Palette.accent
+            selectedTextColor: Palette.background
+            onTextEdited: launcher.browseAll = false
             Keys.onEscapePressed: launcher.visible = false
-            Keys.onDownPressed: list.incrementCurrentIndex()
+            Keys.onDownPressed: {
+                if (launcher.showResults) list.incrementCurrentIndex()
+                else launcher.browseAll = true
+            }
             Keys.onUpPressed: list.decrementCurrentIndex()
             onAccepted: launcher.launch(launcher.matches[list.currentIndex])
         }
+        BarText {
+            id: browse
+            anchors { right: parent.right; rightMargin: 14 }
+            width: 32
+            height: card.fieldHeight
+            visible: launcher.query.length === 0
+            horizontalAlignment: Text.AlignHCenter
+            font.family: "0xProto Nerd Font"
+            font.weight: Font.Normal
+            color: Palette.secondary
+            text: launcher.browseAll ? "" : ""
+            Accessible.role: Accessible.Button
+            Accessible.name: launcher.browseAll ? "Hide applications" : "Browse applications"
+            Accessible.onPressAction: launcher.browseAll = !launcher.browseAll
+            TapHandler { onTapped: launcher.browseAll = !launcher.browseAll }
+        }
+
         Rectangle {
-            x: 14; y: 51
-            width: parent.width - 28; height: 1
-            color: Qt.alpha(Palette.border, 0.65)
+            visible: launcher.showResults
+            x: 1; y: card.fieldHeight
+            width: parent.width - 2; height: 1
+            color: Palette.bg3
         }
         ListView {
             id: list
-            x: 7; y: 57
-            width: parent.width - 14
-            height: Math.min(count * card.rowHeight, card.maxListHeight)
+            x: 8; y: card.fieldHeight + 8
+            width: parent.width - 16
+            height: Math.max(0, Math.min(Math.min(count, 6) * card.rowHeight,
+                                         launcher.height - card.y - y - 24))
             model: launcher.matches
             clip: true
             boundsBehavior: Flickable.StopAtBounds
@@ -117,28 +152,60 @@ PanelWindow {
                 required property var modelData
                 required property int index
                 readonly property string appIcon: modelData.icon
+                readonly property bool selected: ListView.isCurrentItem
                 width: ListView.view.width
                 height: card.rowHeight
-                radius: 7
-                color: ListView.isCurrentItem ? Palette.hover : "transparent"
+                radius: 10
+                color: selected ? Qt.tint(Palette.surface, Qt.alpha(Palette.accent, 0.22)) : "transparent"
+                Accessible.role: Accessible.ListItem
+                Accessible.name: modelData.name
+                Accessible.selected: selected
+                Accessible.onPressAction: launcher.launch(modelData)
+
                 Image {
                     id: icon
-                    anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
-                    width: 22; height: 22
-                    sourceSize: Qt.size(22, 22)
+                    anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
+                    width: 30; height: 30
+                    sourceSize: Qt.size(30, 30)
                     source: !result.appIcon ? "" : result.appIcon.startsWith("/") ? "file://" + result.appIcon
                                                                                   : Quickshell.iconPath(result.appIcon, true)
                     fillMode: Image.PreserveAspectFit
                 }
-                BarText {
-                    anchors.centerIn: icon
+                Rectangle {
+                    anchors.fill: icon
                     visible: icon.status !== Image.Ready
-                    text: result.modelData.name.charAt(0).toUpperCase()
-                    color: Palette.accent
+                    radius: 7
+                    color: Palette.hover
+                    BarText {
+                        anchors.centerIn: parent
+                        text: result.modelData.name.charAt(0).toUpperCase()
+                        color: Palette.accent
+                    }
+                }
+
+                Column {
+                    anchors { left: icon.right; leftMargin: 12; right: enterHint.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                    BarText {
+                        width: parent.width
+                        text: result.modelData.name
+                    }
+                    BarText {
+                        width: parent.width
+                        visible: text.length > 0 && text !== result.modelData.name
+                        text: result.modelData.genericName
+                        color: Palette.secondary
+                        font.pixelSize: 11
+                        font.weight: Font.Normal
+                    }
                 }
                 BarText {
-                    anchors { left: icon.right; leftMargin: 12; right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
-                    text: result.modelData.name
+                    id: enterHint
+                    anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
+                    visible: result.selected
+                    text: "↵"
+                    font.pixelSize: 18
+                    color: Palette.accent
+                    Accessible.ignored: true
                 }
                 MouseArea {
                     anchors.fill: parent
@@ -151,9 +218,11 @@ PanelWindow {
         }
         BarText {
             id: empty
-            visible: !list.count
-            x: 18; y: 57
-            height: 40
+            visible: launcher.showResults && !list.count
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: list.y
+            height: card.rowHeight
+            font.weight: Font.Normal
             color: Palette.secondary
             text: "No matching applications"
         }

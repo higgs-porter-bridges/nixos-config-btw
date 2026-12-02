@@ -6,10 +6,10 @@ PanelWindow {
     id: window
     required property NotificationStore store
     required property bool showOnOutput
-    required property bool barVisible
+    required property int barHeight
     visible: showOnOutput && store.toasts.length > 0
     anchors { top: true; right: true }
-    margins { top: barVisible ? 58 : 10; right: 10 }
+    margins { top: barHeight + 8; right: 10 }
     exclusionMode: ExclusionMode.Ignore
     implicitWidth: Math.min(340, (screen?.width ?? 360) - 20)
     implicitHeight: column.implicitHeight + 12

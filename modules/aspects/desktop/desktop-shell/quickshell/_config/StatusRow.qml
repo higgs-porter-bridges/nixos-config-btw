@@ -9,9 +9,7 @@ Row {
     required property PanelWindow panel
     required property NotificationStore store
     required property bool compact
-    readonly property bool centerOpen: center.visible
-    signal launcherRequested()
-    spacing: compact ? 12 : 20
+    spacing: compact ? 6 : 10
 
     readonly property var device: Networking.devices.values.find(d => d.connected && d.type === DeviceType.Wired)
                                ?? Networking.devices.values.find(d => d.connected && d.type === DeviceType.Wifi)
@@ -24,10 +22,10 @@ Row {
 
     component Glyph: BarText {
         font.family: "0xProto Nerd Font"
-        font.pixelSize: 17
+        font.pixelSize: 15
         font.weight: Font.Normal
         horizontalAlignment: Text.AlignHCenter
-        width: Math.max(18, implicitWidth)
+        width: Math.max(20, implicitWidth)
         height: row.height
         elide: Text.ElideNone
     }
@@ -48,7 +46,11 @@ Row {
         text: enabled && !muted ? activeGlyph : mutedGlyph
         onActivated: node.audio.muted = !node.audio.muted
     }
-    component Label: BarText { height: row.height }
+    component Label: BarText {
+        height: row.height
+        font.pixelSize: 13
+        font.weight: Font.Medium
+    }
 
     Row {
         spacing: 6
@@ -58,11 +60,6 @@ Row {
             width: Math.min(implicitWidth, 160)
             text: row.wireless ? (row.device.networks.values.find(n => n.connected)?.name ?? "Wi-Fi") : ""
         }
-    }
-    ActionGlyph {
-        text: ""
-        Accessible.name: "Open application launcher"
-        onActivated: row.launcherRequested()
     }
     AudioButton {
         node: row.mic
@@ -83,23 +80,7 @@ Row {
         onActivated: center.visible = !center.visible
     }
     Label {
-        text: Qt.formatDateTime(clock.date, "HH:mm")
-        HoverHandler { id: clockHover }
-        PopupWindow {
-            anchor.window: row.panel
-            anchor.rect.x: row.panel.width - implicitWidth - 10
-            anchor.rect.y: row.panel.height + 6
-            visible: row.panel.visible && clockHover.hovered && !center.visible
-            color: "transparent"
-            implicitWidth: dateLabel.implicitWidth + 24
-            implicitHeight: 32
-            Rectangle {
-                anchors.fill: parent
-                radius: 8
-                color: Palette.surface
-                BarText { id: dateLabel; anchors.centerIn: parent; text: Qt.formatDateTime(clock.date, "dddd, d MMMM yyyy") }
-            }
-        }
+        text: Qt.formatDateTime(clock.date, row.compact ? "HH:mm" : "ddd d MMM   HH:mm")
     }
 
     NotificationCenter {
