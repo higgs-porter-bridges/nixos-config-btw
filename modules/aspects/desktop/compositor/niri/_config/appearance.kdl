@@ -70,6 +70,12 @@ window-rule {
     open-floating true
 }
 
+// Enable on-demand VRR while Longshot is visible.
+window-rule {
+    match app-id=r#"^dev\.magicbean\.Longshot$"#
+    variable-refresh-rate true
+}
+
 /-window-rule {
     match app-id=r#"^org\.keepassxc\.KeePassXC$"#
     match app-id=r#"^org\.gnome\.World\.Secrets$"#
