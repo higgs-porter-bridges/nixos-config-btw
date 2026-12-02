@@ -34,3 +34,4 @@ screenshot-path "~/user/media/screenshots/%Y-%m-%d_%H-%M-%S.png"
 
 include "appearance.kdl"
 include "keybinds.kdl"
+include "outputs.kdl"

@@ -5,7 +5,7 @@
       options.local.wrappers = lib.mkOption {
         type = lib.types.attrsOf lib.types.deferredModule;
         default = { };
-        description = "Host-scoped additions to shared application wrappers.";
+        description = "Additional wrapper settings contributed by other aspects.";
       };
     };
 }

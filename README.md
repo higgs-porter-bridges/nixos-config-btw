@@ -1,23 +1,23 @@
-# NixOS hosts
+# Loki
 
-Hosts:
-
-- `loki`: the desktop (formerly `geist`)
-- `hela`: a skeleton for the VPS, not yet configured
+NixOS configuration for the `loki` desktop and the `jx` account.
 
 ## Structure
 
-- `modules/aspects/`: reusable capabilities registered under `flake.modules.nixos`.
-- `modules/profiles/`: explicit groups of capabilities (`base`, `workstation`,
-  `development`, `gaming`).
-- `modules/users/`: explicitly selected accounts and personal preferences.
-- `modules/hosts/<name>/`: host composition, hardware, and host-specific settings.
-- `modules/inputs.nix`: shared flake input declarations.
-- `modules/packages/noevf/`: vendored Neovim configuration, installed by the development profile.
+- `modules/system/` holds the hardware, boot, disk layout, system settings, and user account as ordinary NixOS modules.
+- `modules/aspects/` holds flake-parts modules for applications and features. Each aspect contributes its NixOS settings under `flake.modules.nixos`.
+- `modules/inputs.nix` declares shared flake inputs.
+- `modules/packages/noevf/` contains the vendored Neovim configuration.
+- `templates/` holds inactive configurations and examples.
+
+`import-tree` discovers the system modules and aspects automatically. To enable
+an aspect, place it under `modules/aspects/`. To disable it, move it and its
+assets to `templates/`. For a new file, use `git add -N` with its path so the
+local Git flake can see it during evaluation.
 
 ## Neovim
 
-Run the configured editor independently of the NixOS hosts:
+Run the configured editor on its own with either command.
 
 ```sh
 nix run .#neovf

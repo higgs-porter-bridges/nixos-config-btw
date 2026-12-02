@@ -1,14 +1,6 @@
 { pkgs, ... }:
 
 {
-  imports = [
-    ./config/bind.nix
-    ./config/colors.nix
-    ./config/lsp.nix
-    ./config/options.nix
-    ./config/plugins.nix
-  ];
-
   vim = {
     extraPackages = [
       pkgs.ripgrep

@@ -10,7 +10,10 @@
     neovf =
       (inputs.nvf.lib.neovimConfiguration {
         pkgs = inputs.nixpkgs.legacyPackages.${system};
-        modules = [ ../../packages/noevf/neovim.nix ];
+        modules = [
+          ../../packages/noevf/neovim.nix
+          (inputs.import-tree ../../packages/noevf/config)
+        ];
       }).neovim;
   });
 

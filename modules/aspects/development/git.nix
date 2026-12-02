@@ -12,11 +12,13 @@
       git =
         (inputs.wrappers.wrapperModules.git.apply {
           inherit pkgs;
-          imports = [
-            (config.local.wrappers.git or { })
-          ];
-
           settings = {
+            user = {
+              email = "sumarac@protonmail.com";
+              name = "Jovan Djokic-Sumarac";
+            };
+            safe.directory = "${config.users.users.jx.home}/config/";
+
             core = {
               compression = 9;
               editor = "nvim";
