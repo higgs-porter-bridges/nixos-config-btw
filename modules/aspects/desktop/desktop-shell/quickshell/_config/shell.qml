@@ -41,6 +41,7 @@ ShellRoot {
             exclusiveZone: implicitHeight
             color: Palette.background
             WlrLayershell.namespace: "quickshell-status-bar"
+            WlrLayershell.keyboardFocus: notifications.openCenter?.panel === barWindow ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
             readonly property var activeWorkspace: niri.activeByOutput[screen.name]
 

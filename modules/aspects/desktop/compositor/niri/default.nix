@@ -23,7 +23,16 @@
             (config.local.wrappers.niri or { })
           ];
 
-          settings.include = "${./_config}/config.kdl";
+          settings = {
+            include = "${./_config}/config.kdl";
+            spawn-at-startup = [
+              [
+                "sh"
+                "-c"
+                "sleep 1 && awww img ${./_config/wallpaper.jpeg}"
+              ]
+            ];
+          };
 
           package = lib.mkForce (
             inputs.niri.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (_: {

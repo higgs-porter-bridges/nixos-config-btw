@@ -1,31 +1,32 @@
 import QtQuick
+import QtQuick.Controls
 import "Palette.js" as Palette
 
-Rectangle {
+AbstractButton {
     id: button
     required property string label
     property string accessibleName: label
+    property bool compact: false
     signal activated()
-    implicitWidth: textItem.implicitWidth + 14
-    implicitHeight: 24
-    radius: 6
-    color: mouse.containsMouse ? Palette.hover : "transparent"
-    Accessible.role: Accessible.Button
+    implicitHeight: compact ? 22 : 26
+    implicitWidth: compact ? implicitHeight : textItem.implicitWidth + 20
+    focusPolicy: Qt.TabFocus
     Accessible.name: accessibleName
-    Accessible.onPressAction: activated()
-    BarText {
-        id: textItem
-        anchors.centerIn: parent
-        width: Math.min(implicitWidth, button.width - 10)
-        font.pixelSize: 12
-        color: Palette.secondary
-        text: button.label
+    onClicked: activated()
+
+    background: Rectangle {
+        radius: height / 2
+        color: button.down ? Palette.border : button.hovered ? Palette.hover
+            : button.compact ? "transparent" : Palette.bg3
+        border.width: button.visualFocus ? 1 : 0
+        border.color: Palette.accent
     }
-    MouseArea {
-        id: mouse
-        anchors.fill: parent
-        hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
-        onClicked: button.activated()
+    contentItem: BarText {
+        id: textItem
+        font.pixelSize: button.compact ? 16 : 12
+        font.weight: Font.Medium
+        horizontalAlignment: Text.AlignHCenter
+        color: button.compact ? Palette.secondary : Palette.foreground
+        text: button.label
     }
 }

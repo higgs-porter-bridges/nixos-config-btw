@@ -13,8 +13,8 @@ PopupWindow {
     anchor.rect.y: panel.height + 8
     grabFocus: true
     color: "transparent"
-    implicitWidth: Math.min(360, panel.width)
-    implicitHeight: header.implicitHeight + viewport.height + 32
+    implicitWidth: Math.min(380, panel.width - 20)
+    implicitHeight: viewport.y + viewport.height + 8
     BackgroundEffect.blurRegion: Region { item: surface; radius: surface.radius }
     onVisibleChanged: {
         if (visible) {
@@ -32,22 +32,31 @@ PopupWindow {
     PanelSurface {
         id: surface
         anchors.fill: parent
-        border.color: Qt.alpha(Palette.border, 0.6)
-        focus: true
-        Keys.onEscapePressed: center.visible = false
+        Shortcut {
+            sequence: "Escape"
+            context: Qt.ApplicationShortcut
+            enabled: center.visible
+            onActivated: center.visible = false
+        }
         RowLayout {
             id: header
-            anchors { top: parent.top; left: parent.left; right: parent.right; margins: 12 }
-            BarText { Layout.fillWidth: true; font.weight: Font.Bold; text: "Notifications" }
+            anchors { top: parent.top; left: parent.left; right: parent.right; leftMargin: 16; rightMargin: 14; topMargin: 14 }
+            BarText { Layout.fillWidth: true; font.pixelSize: 17; font.weight: Font.DemiBold; text: "Notifications" }
             NotificationButton {
                 visible: center.store.history.length > 0
                 label: "Clear all"
                 onActivated: center.store.clearHistory()
             }
         }
+        Rectangle {
+            id: rule
+            anchors { top: header.bottom; topMargin: 12; left: parent.left; right: parent.right; margins: 1 }
+            height: 1
+            color: Palette.bg3
+        }
         Flickable {
             id: viewport
-            anchors { top: header.bottom; topMargin: 8; left: parent.left; right: parent.right; leftMargin: 10; rightMargin: 10 }
+            anchors { top: rule.bottom; topMargin: 2; left: parent.left; right: parent.right; leftMargin: 4; rightMargin: 4 }
             height: Math.min(contentHeight, center.panel.screen.height * 0.55)
             contentHeight: cards.implicitHeight
             clip: true
@@ -55,21 +64,31 @@ PopupWindow {
             Column {
                 id: cards
                 width: viewport.width
-                spacing: 6
                 BarText {
                     visible: center.store.history.length === 0
                     width: parent.width
-                    height: 50
+                    height: 72
                     horizontalAlignment: Text.AlignHCenter
                     color: Palette.secondary
                     text: "No notifications"
                 }
                 Repeater {
                     model: center.visible ? center.store.history : []
-                    NotificationCard {
+                    Column {
+                        required property int index
                         required property var modelData
                         width: cards.width
-                        entry: modelData
+                        Rectangle {
+                            visible: index > 0
+                            x: 58
+                            width: Math.max(0, parent.width - x - 12)
+                            height: 1
+                            color: Palette.bg3
+                        }
+                        NotificationCard {
+                            width: parent.width
+                            entry: parent.modelData
+                        }
                     }
                 }
             }

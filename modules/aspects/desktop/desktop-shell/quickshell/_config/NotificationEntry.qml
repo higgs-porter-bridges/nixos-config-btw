@@ -11,6 +11,7 @@ Scope {
     property bool unread: false
     property bool showToast: false
     readonly property string app: notice?.appName || archive.app || ""
+    readonly property string appIcon: notice?.appIcon ?? archive.appIcon ?? ""
     readonly property string title: notice?.summary ?? archive.title ?? ""
     readonly property string body: notice?.body ?? archive.body ?? ""
     readonly property bool critical: notice ? notice.urgency === NotificationUrgency.Critical : !!archive.critical
@@ -51,7 +52,7 @@ Scope {
             timer.stop()
             entry.showToast = false
             if (reason === NotificationCloseReason.Expired && !entry.isTransient) {
-                entry.archive = {app: entry.app, title: entry.title, body: entry.body, critical: entry.critical}
+                entry.archive = {app: entry.app, appIcon: entry.appIcon, title: entry.title, body: entry.body, critical: entry.critical}
                 entry.notice = null
             } else {
                 entry.store.remove(entry)
