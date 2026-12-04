@@ -1,8 +1,10 @@
 {
   networking.hostName = "loki";
   time.timeZone = "Europe/Belgrade";
-  services.xserver.xkb.layout = "us";
-  system.stateVersion = "26.11";
+  system.stateVersion = "27.05";
 
-  services.speechd.enable = false;
+  services = {
+    speechd.enable = false;
+    xserver.xkb.layout = "us";
+  };
 }
