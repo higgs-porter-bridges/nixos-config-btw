@@ -530,8 +530,7 @@
         "nvf": "nvf",
         "raito": "raito",
         "spicetify-nix": "spicetify-nix",
-        "wrappers": "wrappers",
-        "zen-browser": "zen-browser"
+        "wrappers": "wrappers"
       }
     },
     "spicetify-nix": {
@@ -602,27 +601,6 @@
       "original": {
         "owner": "lassulus",
         "repo": "wrappers",
-        "type": "github"
-      }
-    },
-    "zen-browser": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1792282686,
-        "narHash": "sha256-JIlrSrFcrCmhsHFiI2Qh6QvJDFhOJ3GIOpiSg3Td7Co=",
-        "owner": "youwen5",
-        "repo": "zen-browser-flake",
-        "rev": "6ca1a282fa32f47cd9fd15ad8592e09558600da8",
-        "type": "github"
-      },
-      "original": {
-        "owner": "youwen5",
-        "ref": "refs/pull/23/head",
-        "repo": "zen-browser-flake",
         "type": "github"
       }
     }

@@ -39,9 +39,5 @@
       url = "github:lassulus/wrappers";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    zen-browser = {
-      url = "github:youwen5/zen-browser-flake/refs/pull/23/head";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
 }
