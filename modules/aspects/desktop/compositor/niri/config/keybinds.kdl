@@ -2,8 +2,7 @@ binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
 
     Mod+Return hotkey-overlay-title="Open a Terminal: ghostty" { spawn "ghostty"; }
-    Mod+Shift+D hotkey-overlay-title="Toggle Dashboard" { spawn "hel" "ipc" "call" "drawers" "toggle" "dashboard"; }
-    Mod+W hotkey-overlay-title="Open browser" { spawn "zen"; }
+    Mod+W hotkey-overlay-title="Open browser" { spawn "helium"; }
     Mod+Y hotkey-overlay-title="Open file manager" { spawn "ghostty" "-e" "yazi"; }
 
     XF86AudioRaiseVolume allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%+"; }
@@ -147,6 +146,4 @@ binds {
 
     Mod+Shift+E { quit; }
     Ctrl+Alt+Delete { quit; }
-
-    Mod+P hotkey-overlay-title="Power Menu" { spawn "hel" "ipc" "call" "drawers" "toggle" "session"; }
 }

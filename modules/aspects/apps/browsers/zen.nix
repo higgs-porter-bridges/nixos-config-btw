@@ -43,8 +43,6 @@ in
   flake.modules.nixos.zen = { pkgs, ... }: {
 
     environment = {
-      variables.BROWSER = "zen";
-
       systemPackages = [
         (pkgs.wrapFirefox
           inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.zen-browser-unwrapped

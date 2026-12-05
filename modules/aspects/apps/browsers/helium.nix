@@ -32,6 +32,14 @@
     {
       imports = [ inputs.helium-browser.nixosModules.default ];
 
+      environment.variables.BROWSER = "helium";
+      xdg.mime.defaultApplications = {
+        "x-scheme-handler/http" = "helium.desktop";
+        "x-scheme-handler/https" = "helium.desktop";
+        "text/html" = "helium.desktop";
+        "application/xhtml+xml" = "helium.desktop";
+      };
+
       programs.helium = {
         enable = true;
         package =
@@ -55,7 +63,6 @@
             nngceckbapebfimnlniiiahkandclblb = toolbarExtension; # Bitwarden
             eimadpbcbfnmbkopoojfekhnkhdbieeh = toolbarExtension; # Dark Reader
             mnjggcdmjocbbbhaepdhchncahnbgone = toolbarExtension; # SponsorBlock
-            fbdlhcdkmaleonkhckokleapdgilbcph = webStoreExtension; # Tokyo Night
           };
           SiteSearchSettings = [
             (siteSearch "yt" "YouTube" "https://www.youtube.com/results?search_query={searchTerms}")
