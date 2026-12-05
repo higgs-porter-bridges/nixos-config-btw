@@ -24,12 +24,12 @@
           ];
 
           settings = {
-            include = "${./_config}/config.kdl";
+            include = "${./config}/config.kdl";
             spawn-at-startup = [
               [
                 "sh"
                 "-c"
-                "sleep 1 && awww img ${./_config/wallpaper.jpeg}"
+                "sleep 1 && awww img ${./config/wallpaper.jpeg}"
               ]
             ];
           };

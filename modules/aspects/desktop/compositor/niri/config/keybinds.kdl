@@ -120,6 +120,7 @@ binds {
 
     Mod+F { maximize-column; }
     Mod+Shift+F { fullscreen-window; }
+    Mod+Alt+F { toggle-windowed-fullscreen; }
 
     Mod+M { maximize-window-to-edges; }
 
