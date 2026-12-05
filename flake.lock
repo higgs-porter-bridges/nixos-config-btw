@@ -255,6 +255,26 @@
         "url": "https://flakehub.com/f/cachix/git-hooks.nix/0.1.941"
       }
     },
+    "helium-browser": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796402385,
+        "narHash": "sha256-G+6tzjrnetAh5pmuQhcl/43fukVOTbxctDE1cpju1kY=",
+        "owner": "oxcl",
+        "repo": "nix-flake-helium-browser",
+        "rev": "a3871e081775bc997ced21f51235f55d2ef8d710",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxcl",
+        "repo": "nix-flake-helium-browser",
+        "type": "github"
+      }
+    },
     "import-tree": {
       "locked": {
         "lastModified": 1788467110,
@@ -502,6 +522,7 @@
         "disko": "disko",
         "flake-file": "flake-file",
         "flake-parts": "flake-parts_2",
+        "helium-browser": "helium-browser",
         "import-tree": "import-tree",
         "llm-agents": "llm-agents",
         "niri": "niri",
