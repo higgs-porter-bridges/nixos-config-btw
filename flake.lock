@@ -262,11 +262,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796402385,
-        "narHash": "sha256-G+6tzjrnetAh5pmuQhcl/43fukVOTbxctDE1cpju1kY=",
+        "lastModified": 1796575774,
+        "narHash": "sha256-trbiA7FU1ee852nC5YO1+TXZgkmWZtzmeWZU9BFWefA=",
         "owner": "oxcl",
         "repo": "nix-flake-helium-browser",
-        "rev": "a3871e081775bc997ced21f51235f55d2ef8d710",
+        "rev": "8586f6e27519702bf8b49bbbd1ed880a061d9e3d",
         "type": "github"
       },
       "original": {
