@@ -48,8 +48,15 @@
               postInstall = (old.postInstall or "") + ''
                 ln -sf ${initialPreferences} "$out/opt/helium/initial_preferences"
               '';
+              # Let Helium discover the Vulkan drivers installed by NixOS.
+              preFixup = (old.preFixup or "") + ''
+                gappsWrapperArgs+=(--prefix VK_ADD_DRIVER_FILES : "${pkgs.addDriverRunpath.driverLink}/share/vulkan/icd.d")
+              '';
             });
-        flags = [ "--force-dark-mode" ];
+        flags = [
+          "--force-dark-mode"
+          "--enable-features=ForceEnableWebGpuInterop"
+        ];
         policies = {
           PasswordManagerEnabled = false;
           # Pre-resolve DNS and connect to likely destinations before navigation.
