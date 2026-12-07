@@ -23,6 +23,7 @@
 
       ripgrep
       tree-sitter
+      haskell.compiler.ghc914
     ];
   };
 }
