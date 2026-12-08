@@ -3,6 +3,7 @@
 {
   flake.modules.nixos.mpv =
     {
+      config,
       pkgs,
       lib,
       theme,
@@ -14,6 +15,9 @@
       environment.systemPackages = [
         (inputs.wrappers.wrapperModules.mpv.apply {
           inherit pkgs;
+          imports = [
+            (config.local.wrappers.mpv or { })
+          ];
 
           scripts = [ pkgs.mpvScripts.mpris ];
 
@@ -31,7 +35,6 @@
 
           "mpv.conf".content = lib.generators.toKeyValue { } {
             gpu-api = "vulkan";
-            hwdec = "vaapi";
             gpu-context = "waylandvk";
 
             ao = "pulse";

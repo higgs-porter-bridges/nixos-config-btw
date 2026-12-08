@@ -2,12 +2,20 @@
 
 {
   flake.modules.nixos.ghostty =
-    { pkgs, theme, ... }:
+    {
+      config,
+      pkgs,
+      theme,
+      ...
+    }:
 
     let
       ghostty =
         (inputs.wrappers.wrapperModules.ghostty.apply {
           inherit pkgs;
+          imports = [
+            (config.local.wrappers.ghostty or { })
+          ];
 
           settings = {
             theme = theme.ghostty;

@@ -11,5 +11,7 @@
           "config.jsonc".path = "${./config.jsonc}";
         }).wrapper
       ];
+
+      local.wrappers.zsh.settings.shellAliases.ff = "fastfetch";
     };
 }

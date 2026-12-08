@@ -14,10 +14,10 @@
           inherit pkgs;
           settings = {
             user = {
-              email = "sumarac@protonmail.com";
-              name = "Jovan Djokic-Sumarac";
+              email = config.local.user.email;
+              name = config.local.user.fullName;
             };
-            safe.directory = "${config.users.users.jx.home}/config/";
+            safe.directory = "${config.local.user.flakeDir}/";
 
             core = {
               compression = 9;

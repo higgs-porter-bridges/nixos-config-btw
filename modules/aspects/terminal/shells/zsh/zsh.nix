@@ -2,11 +2,14 @@
 
 {
   flake.modules.nixos.zsh =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
     let
       zsh =
         (inputs.wrappers.wrapperModules.zsh.apply {
           inherit pkgs;
+          imports = [
+            (config.local.wrappers.zsh or { })
+          ];
 
           settings = {
             env = { };
@@ -45,9 +48,6 @@
 
             shellAliases = {
               ls = "eza --icons --group-directories-first --oneline";
-              ns = "nix-search-tv print | fzf --preview 'nix-search-tv preview {}' --scheme history";
-              v = "nvim";
-              ff = "fastfetch";
             };
           };
 
