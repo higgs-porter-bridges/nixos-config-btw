@@ -32,7 +32,6 @@ in
     shell = config.programs.zsh.package;
     extraGroups = [
       "wheel"
-      "doas"
     ];
   };
 

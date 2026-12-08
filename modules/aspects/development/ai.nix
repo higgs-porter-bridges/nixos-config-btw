@@ -36,7 +36,8 @@
       };
 
       environment.systemPackages = [
-        agents.codex
+        agents.antigravity-cli
+        agents.claude-code
         claudeDs
         pkgs.ripgrep
       ];
