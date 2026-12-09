@@ -19,7 +19,7 @@
 
           settings = {
             theme = theme.ghostty;
-            background-opacity = 0.8;
+            background-opacity = 0.65;
             confirm-close-surface = false;
             font-family = "Hasklug Nerd Font";
             quit-after-last-window-closed = false;

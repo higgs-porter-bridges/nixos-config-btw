@@ -4,20 +4,21 @@ import Quickshell.Networking
 import Quickshell.Services.Pipewire
 import "Palette.js" as Palette
 
-Row {
-    id: row
+Column {
+    id: column
     required property PanelWindow panel
     required property NotificationStore store
     required property bool compact
-    spacing: compact ? 6 : 10
+    spacing: compact ? 4 : 6
 
     readonly property var device: Networking.devices.values.find(d => d.connected && d.type === DeviceType.Wired)
                                ?? Networking.devices.values.find(d => d.connected && d.type === DeviceType.Wifi)
     readonly property bool wireless: device?.type === DeviceType.Wifi
+    readonly property string wifiName: wireless ? (device.networks.values.find(n => n.connected)?.name ?? "Wi-Fi") : ""
     readonly property var mic: Pipewire.defaultAudioSource
     readonly property var output: Pipewire.defaultAudioSink
 
-    PwObjectTracker { objects: [row.mic, row.output] }
+    PwObjectTracker { objects: [column.mic, column.output] }
     SystemClock { id: clock; precision: SystemClock.Minutes }
 
     component Glyph: BarText {
@@ -25,15 +26,15 @@ Row {
         font.pixelSize: 15
         font.weight: Font.Normal
         horizontalAlignment: Text.AlignHCenter
-        width: Math.max(20, implicitWidth)
-        height: row.height
+        width: column.width
+        height: 24
         elide: Text.ElideNone
     }
     component ActionGlyph: Glyph {
         signal activated()
         Accessible.role: Accessible.Button
         Accessible.onPressAction: if (enabled) activated()
-        TapHandler { onTapped: parent.activated() }
+        TapHandler { onTapped: if (parent.enabled) parent.activated() }
     }
     component AudioButton: ActionGlyph {
         required property PwNode node
@@ -46,46 +47,78 @@ Row {
         text: enabled && !muted ? activeGlyph : mutedGlyph
         onActivated: node.audio.muted = !node.audio.muted
     }
-    component Label: BarText {
-        height: row.height
-        font.pixelSize: 13
-        font.weight: Font.Medium
-    }
 
-    Row {
-        spacing: 6
-        Glyph { text: row.wireless ? "" : row.device ? "󰈀" : "󰖪" }
-        Label {
-            visible: row.wireless && !row.compact
-            width: Math.min(implicitWidth, 160)
-            text: row.wireless ? (row.device.networks.values.find(n => n.connected)?.name ?? "Wi-Fi") : ""
-        }
+    Glyph {
+        text: column.wireless ? "" : column.device ? "󰈀" : "󰖪"
+        Accessible.name: column.wireless ? column.wifiName : column.device ? "Wired network" : "Disconnected"
     }
     AudioButton {
-        node: row.mic
+        node: column.mic
         Accessible.name: "Mute microphone"
         activeGlyph: "󰍬"
         mutedGlyph: "󰍭"
     }
     AudioButton {
-        node: row.output
+        node: column.output
         Accessible.name: "Mute sound"
         activeGlyph: "󰋋"
         mutedGlyph: "󰟎"
     }
     ActionGlyph {
-        text: row.store.history.length ? "󰂚" : "󰂜"
-        color: center.visible || row.store.unread ? Palette.accent : Palette.foreground
+        text: column.store.history.length ? "󰂚" : "󰂜"
+        color: center.visible || column.store.unread ? Palette.accent : Palette.foreground
         Accessible.name: "Notifications"
         onActivated: center.visible = !center.visible
     }
-    Label {
-        text: Qt.formatDateTime(clock.date, row.compact ? "HH:mm" : "ddd d MMM   HH:mm")
+
+    Rectangle {
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: 14
+        height: 1
+        color: Qt.alpha(Palette.border, 0.5)
+    }
+
+    Column {
+        width: column.width
+        spacing: 0
+        BarText {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            font.pixelSize: 12
+            font.weight: Font.DemiBold
+            text: Qt.formatDateTime(clock.date, "HH")
+        }
+        BarText {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            font.pixelSize: 12
+            font.weight: Font.DemiBold
+            text: Qt.formatDateTime(clock.date, "mm")
+        }
+        BarText {
+            visible: !column.compact
+            width: parent.width
+            topPadding: 3
+            horizontalAlignment: Text.AlignHCenter
+            font.pixelSize: 10
+            font.weight: Font.Medium
+            color: Palette.secondary
+            text: Qt.formatDateTime(clock.date, "ddd")
+        }
+        BarText {
+            visible: !column.compact
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            font.pixelSize: 10
+            font.weight: Font.Medium
+            color: Palette.secondary
+            text: Qt.formatDateTime(clock.date, "dd")
+        }
     }
 
     NotificationCenter {
         id: center
-        panel: row.panel
-        store: row.store
+        panel: column.panel
+        store: column.store
     }
 }

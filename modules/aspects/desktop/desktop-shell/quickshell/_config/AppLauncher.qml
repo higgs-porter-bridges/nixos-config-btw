@@ -75,8 +75,8 @@ PanelWindow {
         y: Math.max(8, Math.min(launcher.height * 0.30, (launcher.height - fieldHeight) / 2))
         height: fieldHeight + (launcher.showResults ? 16 + (list.count ? list.height : empty.height) : 0)
         radius: 18
-        color: Qt.alpha(Palette.surface, 0.96)
-        border.color: Palette.border
+        color: Qt.alpha(Palette.background, 0.65)
+        border.color: Qt.alpha(Palette.border, 0.45)
 
         BarText {
             id: searchIcon
@@ -132,7 +132,7 @@ PanelWindow {
             visible: launcher.showResults
             x: 1; y: card.fieldHeight
             width: parent.width - 2; height: 1
-            color: Palette.bg3
+            color: Qt.alpha(Palette.border, 0.35)
         }
         ListView {
             id: list
@@ -156,7 +156,7 @@ PanelWindow {
                 width: ListView.view.width
                 height: card.rowHeight
                 radius: 10
-                color: selected ? Qt.tint(Palette.surface, Qt.alpha(Palette.accent, 0.22)) : "transparent"
+                color: selected ? Qt.alpha(Palette.accent, 0.22) : "transparent"
                 Accessible.role: Accessible.ListItem
                 Accessible.name: modelData.name
                 Accessible.selected: selected

@@ -1,7 +1,6 @@
 //@ pragma ShellId niri-status-bar
 //@ pragma Env QS_NO_RELOAD_POPUP=1
 import QtQuick
-import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -36,12 +35,13 @@ ShellRoot {
             id: barWindow
             required property var modelData
             screen: modelData
-            anchors { top: true; left: true; right: true }
-            implicitHeight: 26
-            exclusiveZone: implicitHeight
-            color: Palette.background
+            anchors { top: true; bottom: true; left: true }
+            implicitWidth: 34
+            exclusiveZone: implicitWidth
+            color: "transparent"
             WlrLayershell.namespace: "quickshell-status-bar"
-            WlrLayershell.keyboardFocus: notifications.openCenter?.panel === barWindow ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+            BackgroundEffect.blurRegion: Region { item: surface }
 
             readonly property var activeWorkspace: niri.activeByOutput[screen.name]
 
@@ -49,87 +49,111 @@ ShellRoot {
                 screen: barWindow.screen
                 store: notifications
                 showOnOutput: barWindow.screen.name === niri.focusedOutput
-                barHeight: barWindow.implicitHeight
             }
 
             Rectangle {
-                anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-                height: 1
-                color: Palette.bg3
+                id: surface
+                anchors.fill: parent
+                color: Qt.alpha(Palette.background, 0.65)
             }
 
-            RowLayout {
-                anchors { fill: parent; leftMargin: 10; rightMargin: 12; bottomMargin: 1 }
-                spacing: 8
+            Rectangle {
+                anchors { top: parent.top; bottom: parent.bottom; right: parent.right }
+                width: 1
+                color: Qt.alpha(Palette.border, 0.45)
+            }
 
-                BarText {
-                    Layout.fillHeight: true
-                    Layout.preferredWidth: 24
-                    horizontalAlignment: Text.AlignHCenter
-                    font.family: "0xProto Nerd Font"
-                    font.pixelSize: 17
-                    text: ""
-                    Accessible.role: Accessible.Button
-                    Accessible.name: "Open application launcher"
-                    Accessible.onPressAction: shell.openLauncher(barWindow.screen)
-                    TapHandler { onTapped: shell.openLauncher(barWindow.screen) }
-                }
+            Item {
+                id: barContent
+                anchors { fill: parent; rightMargin: 1; topMargin: 10; bottomMargin: 10 }
 
-                Row {
-                    Repeater {
-                        model: niri.workspaces.filter(w => w.output === barWindow.screen.name)
-                        Item {
-                            id: workspace
-                            required property var modelData
-                            readonly property bool active: modelData.id === barWindow.activeWorkspace
-                            width: Math.max(24, number.implicitWidth + 8)
-                            height: barWindow.implicitHeight - 1
-                            Accessible.role: Accessible.Button
-                            Accessible.name: "Workspace " + modelData.idx
-                            Accessible.checkable: true
-                            Accessible.checked: active
-                            Accessible.onPressAction: niri.focusWorkspace(modelData.id)
-                            TapHandler { onTapped: niri.focusWorkspace(workspace.modelData.id) }
+                Column {
+                    id: topSection
+                    anchors { top: parent.top; left: parent.left; right: parent.right }
+                    spacing: 8
 
-                            Rectangle {
-                                anchors.centerIn: parent
-                                width: parent.width - 2
-                                height: 18
-                                radius: 4
-                                color: Palette.surface
-                                visible: workspace.active
-                            }
-                            BarText {
-                                id: number
-                                anchors.centerIn: parent
-                                font.pixelSize: 12
-                                text: workspace.modelData.idx
-                                color: workspace.active ? Palette.accent : Palette.secondary
+                    BarText {
+                        width: parent.width
+                        height: 26
+                        horizontalAlignment: Text.AlignHCenter
+                        font.family: "0xProto Nerd Font"
+                        font.pixelSize: 17
+                        text: ""
+                        Accessible.role: Accessible.Button
+                        Accessible.name: "Open application launcher"
+                        Accessible.onPressAction: shell.openLauncher(barWindow.screen)
+                        TapHandler { onTapped: shell.openLauncher(barWindow.screen) }
+                    }
+
+                    Column {
+                        width: parent.width
+                        spacing: 2
+                        Repeater {
+                            model: niri.workspaces.filter(w => w.output === barWindow.screen.name)
+                            Item {
+                                id: workspace
+                                required property var modelData
+                                readonly property bool active: modelData.id === barWindow.activeWorkspace
+                                width: parent.width
+                                height: 24
+                                Accessible.role: Accessible.Button
+                                Accessible.name: "Workspace " + modelData.idx
+                                Accessible.checkable: true
+                                Accessible.checked: active
+                                Accessible.onPressAction: niri.focusWorkspace(modelData.id)
+                                TapHandler { onTapped: niri.focusWorkspace(workspace.modelData.id) }
+
+                                Rectangle {
+                                    anchors.centerIn: parent
+                                    width: 22
+                                    height: 22
+                                    radius: 6
+                                    color: Qt.alpha(Palette.surface, 0.8)
+                                    visible: workspace.active
+                                }
+                                BarText {
+                                    id: number
+                                    anchors.centerIn: parent
+                                    font.pixelSize: 12
+                                    text: workspace.modelData.idx
+                                    color: workspace.active ? Palette.accent : Palette.secondary
+                                }
                             }
                         }
                     }
                 }
 
-                Rectangle {
-                    visible: windowTitle.text.length > 0
-                    implicitWidth: 1
-                    implicitHeight: 12
-                    color: Palette.border
-                }
+                Item {
+                    id: titleBox
+                    readonly property real centerY: barContent.height / 2
+                    readonly property real topClearance: centerY - (topSection.height + 12)
+                    readonly property real bottomClearance: (barContent.height - bottomSection.height - 12) - centerY
+                    readonly property real maxSpan: Math.max(0, 2 * Math.min(topClearance, bottomClearance))
+                    anchors.centerIn: parent
+                    width: parent.width
+                    height: maxSpan
+                    visible: maxSpan >= 24 && windowTitle.text.length > 0
+                    clip: true
 
-                BarText {
-                    id: windowTitle
-                    Layout.fillWidth: true
-                    Layout.minimumWidth: 0
-                    font.pixelSize: 13
-                    text: niri.windowTitles[niri.windowByWorkspace[barWindow.activeWorkspace]] ?? ""
+                    BarText {
+                        id: windowTitle
+                        anchors.centerIn: parent
+                        width: titleBox.height
+                        height: titleBox.width
+                        rotation: -90
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                        font.pixelSize: 13
+                        text: niri.windowTitles[niri.windowByWorkspace[barWindow.activeWorkspace]] ?? ""
+                    }
                 }
 
                 StatusRow {
-                    Layout.fillHeight: true
+                    id: bottomSection
+                    anchors { bottom: parent.bottom; left: parent.left; right: parent.right }
                     panel: barWindow
                     store: notifications
-                    compact: barWindow.width < 760
+                    compact: barWindow.height < 700
                 }
             }
         }
