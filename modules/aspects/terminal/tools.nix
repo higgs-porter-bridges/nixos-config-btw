@@ -4,6 +4,7 @@
       bitwarden-cli
       btop
       btrfs-progs
+      exfat
       gnutar
       killall
       nix-search-tv

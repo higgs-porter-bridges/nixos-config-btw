@@ -7,7 +7,6 @@
       imports = with config.flake.modules.nixos; [
         access
         boot
-        determinate
         fastfetch
         networking
         nix

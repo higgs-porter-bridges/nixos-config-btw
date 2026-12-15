@@ -5,7 +5,6 @@
     imports = with config.flake.modules.nixos; [
       apps
       audio
-      bulletty
       fonts
       ghostty
       helium
@@ -13,7 +12,6 @@
       mpv
       niri
       quickshell
-      screenshare
       spotify
       zathura
     ];

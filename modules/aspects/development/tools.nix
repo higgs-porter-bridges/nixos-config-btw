@@ -4,7 +4,6 @@
       devenv
       pkgconf
       python3
-      exfat
     ];
   };
 }
