@@ -1,10 +1,10 @@
 import QtQuick
-import "Palette.js" as Palette
+import "../services"
 
 Text {
-    color: Palette.foreground
-    font.family: "Noto Sans"
-    font.pixelSize: 14
+    color: Theme.foreground
+    font.family: Theme.fontSans
+    font.pixelSize: 13
     font.weight: Font.DemiBold
     textFormat: Text.PlainText
     verticalAlignment: Text.AlignVCenter

@@ -3,159 +3,152 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Quickshell.Wayland
 
-import "Palette.js" as Palette
+import "services"
+import "bar"
+import "overlays"
 
 ShellRoot {
     id: shell
-    NiriState { id: niri }
-    NotificationStore { id: notifications }
 
-    AppLauncher { id: launcher }
-    function openLauncher(output) {
-        if (notifications.openCenter) notifications.openCenter.visible = false
-        launcher.openOn(output)
+    readonly property bool launcherOpen: !!launcherLoader.item?.open
+    readonly property bool controlCenterOpen: !!controlCenterLoader.item?.open
+    readonly property bool powerMenuOpen: !!powerMenuLoader.item?.open
+
+    function closeOverlays(except) {
+        if (except !== "launcher" && launcherLoader.item?.open) launcherLoader.item.close()
+        if (except !== "notifications" && notificationsLoader.item?.open) notificationsLoader.item.close()
+        if (except !== "controlCenter" && controlCenterLoader.item?.open) controlCenterLoader.item.close()
+        if (except !== "power" && powerMenuLoader.item?.open) powerMenuLoader.item.close()
     }
 
-    IpcHandler {
-        target: "launcher"
-        function toggle(): void {
-            if (launcher.visible) {
-                launcher.visible = false
-                return
-            }
-            shell.openLauncher(Quickshell.screens.find(s => s.name === niri.focusedOutput) ?? Quickshell.screens[0])
+    function targetScreen(output) {
+        return output ?? Niri.screenForFocusedOutput()
+    }
+
+    function openLauncher(output) {
+        closeOverlays("launcher")
+        launcherLoader.item.openOn(targetScreen(output))
+    }
+
+    function toggleLauncher(output) {
+        if (launcherLoader.item?.open) {
+            launcherLoader.item.close()
+            return
+        }
+        openLauncher(output)
+    }
+
+    function toggleNotifications(output) {
+        if (notificationsLoader.item?.open) {
+            notificationsLoader.item.close()
+            return
+        }
+        closeOverlays("notifications")
+        notificationsLoader.item.openOn(targetScreen(output))
+    }
+
+    function toggleControlCenter(output) {
+        if (controlCenterLoader.item?.open) {
+            controlCenterLoader.item.close()
+            return
+        }
+        closeOverlays("controlCenter")
+        controlCenterLoader.item.openOn(targetScreen(output))
+    }
+
+    function togglePowerMenu(output) {
+        if (powerMenuLoader.item?.open) {
+            powerMenuLoader.item.close()
+            return
+        }
+        closeOverlays("power")
+        powerMenuLoader.item.openOn(targetScreen(output))
+    }
+
+    function lockSession() {
+        closeOverlays("")
+        lockScreen.lock()
+    }
+
+    // Lazily preloaded overlays (async in frame gaps; instant on first access)
+    LazyLoader {
+        id: launcherLoader
+        loading: true
+        AppLauncher {}
+    }
+
+    LazyLoader {
+        id: notificationsLoader
+        loading: true
+        NotificationCenter {}
+    }
+
+    LazyLoader {
+        id: controlCenterLoader
+        loading: true
+        ControlCenter {
+            onLockRequested: shell.lockSession()
+            onPowerMenuRequested: shell.togglePowerMenu(Niri.screenForFocusedOutput())
         }
     }
 
+    LazyLoader {
+        id: powerMenuLoader
+        loading: true
+        PowerMenu {
+            onLockRequested: shell.lockSession()
+        }
+    }
+
+    OsdWindow { id: osd }
+    LockScreen { id: lockScreen }
+    PolkitDialog { id: polkit }
+
+    // IPC endpoints for Niri keybinds & scripts
+    IpcHandler {
+        target: "launcher"
+        function toggle(): void { shell.toggleLauncher(null) }
+    }
+
+    IpcHandler {
+        target: "notifications"
+        function toggle(): void { shell.toggleNotifications(null) }
+        function toggleDnd(): void { Notifications.toggleDnd() }
+        function clear(): void { Notifications.clearHistory() }
+    }
+
+    IpcHandler {
+        target: "controlCenter"
+        function toggle(): void { shell.toggleControlCenter(null) }
+    }
+
+    IpcHandler {
+        target: "power"
+        function toggle(): void { shell.togglePowerMenu(null) }
+    }
+
+    IpcHandler {
+        target: "lock"
+        function lock(): void { shell.lockSession() }
+    }
+
+    IpcHandler {
+        target: "brightness"
+        function step(delta: int): void { Brightness.step(delta) }
+    }
+
+    // Per-monitor status bar & notification toasts
     Variants {
         model: Quickshell.screens
-        PanelWindow {
-            id: barWindow
-            required property var modelData
-            screen: modelData
-            anchors { top: true; bottom: true; left: true }
-            implicitWidth: 34
-            exclusiveZone: implicitWidth
-            color: "transparent"
-            WlrLayershell.namespace: "quickshell-status-bar"
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-            BackgroundEffect.blurRegion: Region { item: surface }
-
-            readonly property var activeWorkspace: niri.activeByOutput[screen.name]
-
-            NotificationToasts {
-                screen: barWindow.screen
-                store: notifications
-                showOnOutput: barWindow.screen.name === niri.focusedOutput
-            }
-
-            Rectangle {
-                id: surface
-                anchors.fill: parent
-                color: Qt.alpha(Palette.background, 0.65)
-            }
-
-            Rectangle {
-                anchors { top: parent.top; bottom: parent.bottom; right: parent.right }
-                width: 1
-                color: Qt.alpha(Palette.border, 0.45)
-            }
-
-            Item {
-                id: barContent
-                anchors { fill: parent; rightMargin: 1; topMargin: 10; bottomMargin: 10 }
-
-                Column {
-                    id: topSection
-                    anchors { top: parent.top; left: parent.left; right: parent.right }
-                    spacing: 8
-
-                    BarText {
-                        width: parent.width
-                        height: 26
-                        horizontalAlignment: Text.AlignHCenter
-                        font.family: "0xProto Nerd Font"
-                        font.pixelSize: 17
-                        text: ""
-                        Accessible.role: Accessible.Button
-                        Accessible.name: "Open application launcher"
-                        Accessible.onPressAction: shell.openLauncher(barWindow.screen)
-                        TapHandler { onTapped: shell.openLauncher(barWindow.screen) }
-                    }
-
-                    Column {
-                        width: parent.width
-                        spacing: 2
-                        Repeater {
-                            model: niri.workspaces.filter(w => w.output === barWindow.screen.name)
-                            Item {
-                                id: workspace
-                                required property var modelData
-                                readonly property bool active: modelData.id === barWindow.activeWorkspace
-                                width: parent.width
-                                height: 24
-                                Accessible.role: Accessible.Button
-                                Accessible.name: "Workspace " + modelData.idx
-                                Accessible.checkable: true
-                                Accessible.checked: active
-                                Accessible.onPressAction: niri.focusWorkspace(modelData.id)
-                                TapHandler { onTapped: niri.focusWorkspace(workspace.modelData.id) }
-
-                                Rectangle {
-                                    anchors.centerIn: parent
-                                    width: 22
-                                    height: 22
-                                    radius: 6
-                                    color: Qt.alpha(Palette.surface, 0.8)
-                                    visible: workspace.active
-                                }
-                                BarText {
-                                    id: number
-                                    anchors.centerIn: parent
-                                    font.pixelSize: 12
-                                    text: workspace.modelData.idx
-                                    color: workspace.active ? Palette.accent : Palette.secondary
-                                }
-                            }
-                        }
-                    }
-                }
-
-                Item {
-                    id: titleBox
-                    readonly property real centerY: barContent.height / 2
-                    readonly property real topClearance: centerY - (topSection.height + 12)
-                    readonly property real bottomClearance: (barContent.height - bottomSection.height - 12) - centerY
-                    readonly property real maxSpan: Math.max(0, 2 * Math.min(topClearance, bottomClearance))
-                    anchors.centerIn: parent
-                    width: parent.width
-                    height: maxSpan
-                    visible: maxSpan >= 24 && windowTitle.text.length > 0
-                    clip: true
-
-                    BarText {
-                        id: windowTitle
-                        anchors.centerIn: parent
-                        width: titleBox.height
-                        height: titleBox.width
-                        rotation: -90
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                        font.pixelSize: 13
-                        text: niri.windowTitles[niri.windowByWorkspace[barWindow.activeWorkspace]] ?? ""
-                    }
-                }
-
-                StatusRow {
-                    id: bottomSection
-                    anchors { bottom: parent.bottom; left: parent.left; right: parent.right }
-                    panel: barWindow
-                    store: notifications
-                    compact: barWindow.height < 700
-                }
-            }
+        StatusBar {
+            launcherOpen: shell.launcherOpen
+            controlCenterOpen: shell.controlCenterOpen
+            powerMenuOpen: shell.powerMenuOpen
+            onOpenLauncher: output => shell.openLauncher(output)
+            onToggleNotifications: output => shell.toggleNotifications(output)
+            onToggleControlCenter: output => shell.toggleControlCenter(output)
+            onTogglePowerMenu: output => shell.togglePowerMenu(output)
         }
     }
 }

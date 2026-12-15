@@ -2,24 +2,36 @@ import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
-import "Palette.js" as Palette
+import "../services"
+import "../components"
 
 Item {
     id: card
+
     required property NotificationEntry entry
     property bool condensed: false
+    property bool standalone: true
+    property bool pauseOnHover: false
     property int stackCount: 1
-    property date now: new Date()
+
     signal activated()
+    signal actionInvoked()
 
     readonly property alias surfaceItem: surface
     readonly property int cardRadius: surface.radius
-    readonly property color accent: entry.critical ? Palette.pink : Palette.accent
+    readonly property color accent: entry.critical ? Theme.warning : Theme.accent
     readonly property string primaryTitle: entry.title || entry.app || "Notification"
     readonly property string bodyText: entry.body || (entry.title && entry.app && entry.app.toLowerCase() !== entry.title.toLowerCase() ? entry.app : "")
-    readonly property int stackExtraHeight: stackCount >= 3 ? 11 : stackCount === 2 ? 6 : 0
+    readonly property int stackExtraHeight: stackCount >= 3 ? 10 : stackCount === 2 ? 5 : 0
 
     implicitHeight: surface.implicitHeight + stackExtraHeight
+
+    function resolveImageSource(raw) {
+        if (!raw) return ""
+        if (raw.startsWith("image://") || raw.startsWith("file:")) return raw
+        if (raw.startsWith("/")) return "file://" + raw
+        return Quickshell.iconPath(raw, true)
+    }
 
     function formatTime(received, current) {
         if (!received) return ""
@@ -34,101 +46,143 @@ Item {
         return Qt.formatDate(received, "ddd") + ", " + timeStr
     }
 
+    // Subtle macOS-style stack depth slices
     Item {
         id: stackSlice2
         visible: card.stackCount >= 3
-        anchors { top: stackSlice1.bottom; left: surface.left; right: surface.right; leftMargin: 20; rightMargin: 20 }
+        anchors { top: stackSlice1.bottom; left: surface.left; right: surface.right; leftMargin: 18; rightMargin: 18 }
         height: 5
         clip: true
         Rectangle {
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-            height: 24
-            radius: 12
-            color: Qt.alpha(Palette.background, 0.46)
+            height: 20
+            radius: Theme.radiusMd - 2
+            color: Qt.alpha(Theme.surface, card.standalone ? 0.45 : 0.34)
             border.width: 1
-            border.color: Qt.alpha(Palette.border, 0.28)
+            border.color: Theme.glassSubtleBorder
         }
     }
 
     Item {
         id: stackSlice1
         visible: card.stackCount >= 2
-        anchors { top: surface.bottom; left: surface.left; right: surface.right; leftMargin: 10; rightMargin: 10 }
-        height: 6
+        anchors { top: surface.bottom; left: surface.left; right: surface.right; leftMargin: 9; rightMargin: 9 }
+        height: 5
         clip: true
         Rectangle {
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-            height: 24
-            radius: 14
-            color: Qt.alpha(Palette.background, 0.56)
+            height: 20
+            radius: Theme.radiusMd
+            color: Qt.alpha(Theme.surface, card.standalone ? 0.56 : 0.44)
             border.width: 1
-            border.color: Qt.alpha(Palette.border, 0.36)
+            border.color: Theme.glassSubtleBorder
         }
     }
 
     RectangularShadow {
+        visible: card.standalone
         anchors.fill: surface
         radius: surface.radius
         blur: 20
         offset.y: 6
-        color: Qt.alpha(Palette.bg0, 0.45)
+        color: Theme.shadowColor
     }
 
     PanelSurface {
         id: surface
         anchors { top: parent.top; left: parent.left; right: parent.right }
-        implicitHeight: Math.max(62, content.implicitHeight + 24)
+        implicitHeight: Math.max(60, content.implicitHeight + 22)
         height: implicitHeight
-        color: hover.hovered && card.stackCount > 1 ? Qt.alpha(Palette.surface, 0.70) : Qt.alpha(Palette.background, 0.65)
-        border.color: card.entry.critical ? Qt.alpha(Palette.pink, 0.60) : Qt.alpha(Palette.border, 0.45)
+        radius: card.standalone ? Theme.radiusLg : Theme.radiusMd
+        color: {
+            if (card.standalone) {
+                return hover.hovered && (card.stackCount > 1 || !!card.entry.defaultAction)
+                    ? Theme.glassHover : Theme.glassBackground
+            }
+            return hover.hovered
+                ? Qt.alpha(Theme.surface, 0.72)
+                : Qt.alpha(Theme.surface, 0.50)
+        }
+        border.color: card.entry.critical ? Qt.alpha(Theme.warning, 0.62)
+                    : card.standalone ? Theme.glassBorder
+                    : Theme.glassSubtleBorder
 
-        HoverHandler { id: hover }
-        TapHandler { onTapped: card.activated() }
+        HoverHandler {
+            id: hover
+            cursorShape: (card.stackCount > 1 || !!card.entry.defaultAction) ? Qt.PointingHandCursor : Qt.ArrowCursor
+            onHoveredChanged: {
+                if (card.pauseOnHover && card.entry) card.entry.hovered = hovered
+            }
+        }
+
+        TapHandler {
+            onTapped: {
+                if (card.stackCount > 1) {
+                    card.activated()
+                } else if (card.entry.invokeDefault()) {
+                    card.actionInvoked()
+                } else {
+                    card.activated()
+                }
+            }
+        }
 
         RowLayout {
             id: content
-            anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 13; rightMargin: 14 }
-            spacing: 12
+            anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 12; rightMargin: 13 }
+            spacing: 11
 
+            // Notification image (album art / avatar) or app icon with letter fallback
             Rectangle {
                 Layout.alignment: Qt.AlignVCenter
                 implicitWidth: 38
                 implicitHeight: 38
                 radius: 9
-                color: Qt.alpha(Qt.tint(Palette.surface, Qt.alpha(card.accent, 0.16)), 0.78)
+                clip: true
+                color: Qt.alpha(Qt.tint(Theme.surface, Qt.alpha(card.accent, 0.16)), 0.78)
 
                 Image {
-                    id: icon
-                    anchors.centerIn: parent
-                    width: 30; height: 30
-                    sourceSize: Qt.size(30, 30)
-                    fillMode: Image.PreserveAspectFit
-                    readonly property string iconName: card.entry.appIcon
-                    source: !iconName ? "" : iconName.startsWith("file:") ? iconName
-                        : iconName.startsWith("/") ? "file://" + iconName : Quickshell.iconPath(iconName, true)
+                    id: notifImage
+                    anchors.fill: parent
+                    visible: status === Image.Ready
+                    sourceSize: Qt.size(76, 76)
+                    fillMode: Image.PreserveAspectCrop
+                    source: card.resolveImageSource(card.entry.image)
                 }
+
+                Image {
+                    id: appIconImg
+                    anchors.centerIn: parent
+                    visible: notifImage.status !== Image.Ready && status === Image.Ready
+                    width: 26
+                    height: 26
+                    sourceSize: Qt.size(32, 32)
+                    fillMode: Image.PreserveAspectFit
+                    source: card.resolveImageSource(card.entry.appIcon)
+                }
+
                 BarText {
                     anchors.centerIn: parent
-                    visible: icon.status !== Image.Ready
+                    visible: notifImage.status !== Image.Ready && appIconImg.status !== Image.Ready
                     color: card.accent
                     text: (card.entry.app || card.primaryTitle).trim().charAt(0).toUpperCase() || "•"
-                    font.pixelSize: 18
+                    font.pixelSize: 17
                 }
             }
 
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0
-                spacing: 1
+                spacing: 2
 
                 BarText {
                     visible: card.entry.critical
                     Layout.fillWidth: true
                     Layout.minimumWidth: 0
-                    font.pixelSize: 10
+                    font.pixelSize: 9
                     font.weight: Font.Bold
-                    font.letterSpacing: 0.6
-                    color: Palette.pink
+                    font.letterSpacing: 0.7
+                    color: Theme.warning
                     text: "TIME SENSITIVE"
                 }
 
@@ -141,7 +195,7 @@ Item {
                         Layout.minimumWidth: 0
                         font.pixelSize: 13
                         font.weight: Font.Bold
-                        color: Palette.foreground
+                        color: Theme.foreground
                         text: card.primaryTitle
                     }
 
@@ -149,11 +203,11 @@ Item {
                         visible: !hover.hovered && !dismissBtn.visualFocus
                         font.pixelSize: 11
                         font.weight: Font.Normal
-                        color: Palette.secondary
-                        text: card.formatTime(card.entry.received, card.now)
+                        color: Theme.secondary
+                        text: card.formatTime(card.entry.received, Clock.now)
                     }
 
-                    NotificationButton {
+                    GlassButton {
                         id: dismissBtn
                         visible: hover.hovered || dismissBtn.visualFocus
                         compact: true
@@ -168,29 +222,34 @@ Item {
                     Layout.fillWidth: true
                     Layout.minimumWidth: 0
                     visible: text.length > 0
-                    font.pixelSize: 13
+                    font.pixelSize: 12
                     font.weight: Font.Normal
-                    color: Qt.alpha(Palette.foreground, 0.88)
-                    maximumLineCount: card.condensed ? 3 : 6
+                    color: Qt.alpha(Theme.foreground, 0.86)
+                    maximumLineCount: card.condensed ? 3 : 5
                     wrapMode: Text.Wrap
                     text: card.bodyText
                 }
 
                 Flow {
                     id: actions
-                    Layout.topMargin: 6
+                    Layout.topMargin: 5
                     Layout.fillWidth: true
                     Layout.minimumWidth: 0
                     visible: actionList.count > 0
                     spacing: 6
+
                     Repeater {
                         id: actionList
-                        model: card.entry.notice?.actions ?? []
-                        NotificationButton {
+                        model: card.entry.buttonActions
+                        GlassButton {
                             required property var modelData
                             width: Math.min(implicitWidth, actions.width)
+                            pillHeight: 24
                             label: modelData.text || "Open"
-                            onActivated: modelData.invoke()
+                            onActivated: {
+                                modelData.invoke()
+                                card.actionInvoked()
+                            }
                         }
                     }
                 }

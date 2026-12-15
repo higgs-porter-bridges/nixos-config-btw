@@ -1,0 +1,9 @@
+singleton Colors 1.0 Colors.qml
+singleton Theme 1.0 Theme.qml
+singleton Clock 1.0 Clock.qml
+singleton Niri 1.0 Niri.qml
+singleton Audio 1.0 Audio.qml
+singleton Brightness 1.0 Brightness.qml
+singleton Media 1.0 Media.qml
+singleton Notifications 1.0 Notifications.qml
+NotificationEntry 1.0 NotificationEntry.qml

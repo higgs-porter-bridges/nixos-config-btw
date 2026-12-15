@@ -10,38 +10,78 @@ Scope {
     property date received: new Date()
     property bool unread: false
     property bool showToast: false
+    property bool hovered: false
+
     readonly property string app: notice?.appName || archive.app || ""
     readonly property string appIcon: notice?.appIcon ?? archive.appIcon ?? ""
+    readonly property string image: notice?.image ?? archive.image ?? ""
     readonly property string title: notice?.summary ?? archive.title ?? ""
     readonly property string body: notice?.body ?? archive.body ?? ""
     readonly property bool critical: notice ? notice.urgency === NotificationUrgency.Critical : !!archive.critical
     readonly property bool isTransient: notice?.transient ?? false
 
+    readonly property var defaultAction: {
+        const list = notice?.actions ?? []
+        return list.find(a => a.identifier === "default") ?? null
+    }
+    readonly property var buttonActions: {
+        const list = notice?.actions ?? []
+        return list.filter(a => a.identifier !== "default" && (a.text || "").length > 0)
+    }
+
+    property int _timeoutMs: 0
+    property bool _hasTimer: false
+
     function announce(replay) {
         if (!notice) return
-        showToast = !replay && (!store.openCenter || isTransient)
-        unread = !store.openCenter && !isTransient
+        const suppressToast = replay || (store.centerOpen && !isTransient) || (store.dnd && !critical)
+        showToast = !suppressToast
+        unread = !store.centerOpen && !isTransient
         const timeout = notice.expireTimeout
         timer.stop()
+        _hasTimer = false
         if (timeout > 0 || (timeout < 0 && !critical)) {
-            timer.interval = timeout > 0 ? timeout : 6000
-            timer.start()
+            _timeoutMs = timeout > 0 ? timeout : 6000
+            _hasTimer = true
+            timer.interval = _timeoutMs
+            if (!hovered) timer.start()
         }
     }
+
+    function invokeDefault() {
+        if (!defaultAction) return false
+        defaultAction.invoke()
+        return true
+    }
+
     function dismiss() {
         if (notice) notice.dismiss()
         else store.remove(entry)
     }
 
+    onHoveredChanged: {
+        if (!showToast || !_hasTimer) return
+        if (hovered) {
+            timer.stop()
+        } else {
+            timer.interval = Math.min(_timeoutMs, 2500)
+            timer.start()
+        }
+    }
+
     Component.onCompleted: announce(notice.lastGeneration)
+
     Timer {
         id: timer
         onTriggered: {
             entry.showToast = false
-            // Default-timeout notifications stay actionable in the center.
-            if (entry.notice && (entry.isTransient || entry.notice.expireTimeout > 0)) entry.notice.expire()
+            // Default-timeout notifications remain actionable in the notification center.
+            if (entry.notice && (entry.isTransient || entry.notice.expireTimeout > 0)) {
+                entry.notice.expire()
+            }
         }
     }
+
     Connections {
         target: entry.notice
         function onSummaryChanged() { entry.announce(false) }
@@ -52,7 +92,14 @@ Scope {
             timer.stop()
             entry.showToast = false
             if (reason === NotificationCloseReason.Expired && !entry.isTransient) {
-                entry.archive = {app: entry.app, appIcon: entry.appIcon, title: entry.title, body: entry.body, critical: entry.critical}
+                entry.archive = {
+                    app: entry.app,
+                    appIcon: entry.appIcon,
+                    image: entry.image,
+                    title: entry.title,
+                    body: entry.body,
+                    critical: entry.critical
+                }
                 entry.notice = null
             } else {
                 entry.store.remove(entry)
