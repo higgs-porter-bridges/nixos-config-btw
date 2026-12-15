@@ -15,6 +15,7 @@
       config.flake.modules.nixos.amd-cpu
       config.flake.modules.nixos.amd-gpu
       config.flake.modules.nixos.ddc-brightness
+      config.flake.modules.nixos.logi-lift
 
       {
         networking.hostName = "loki";

@@ -1,11 +1,18 @@
 {
-  flake.modules.nixos.ly = {
-    services.displayManager = {
-      enable = true;
-      ly = {
+  flake.modules.nixos.ly =
+    { lib, ... }:
+    {
+      services.displayManager = {
         enable = true;
-        settings.session_log = "null";
+        ly = {
+          enable = true;
+          settings = {
+            session_log = "null";
+            # Workaround upstream nixpkgs bug in ly.nix (ly 1.5.0 renamed tty -> x_vt,
+            # leaving `finalConfig.tty` dangling in TTYPath).
+            tty = lib.mkDefault 1;
+          };
+        };
       };
     };
-  };
 }
