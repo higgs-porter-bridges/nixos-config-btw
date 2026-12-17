@@ -5,6 +5,7 @@
       btop
       btrfs-progs
       exfat
+      gitfetch
       gnutar
       killall
       nix-search-tv
