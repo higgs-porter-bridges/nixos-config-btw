@@ -39,7 +39,7 @@
           '';
         };
         extraCompatPackages = [ pkgs.proton-ge-bin ];
-        gamescopeSession.enable = true;
+        gamescopeSession.enable = false;
         remotePlay.openFirewall = false;
 
         config = {
