@@ -59,6 +59,15 @@
             bindkey "^[[1;5C" forward-word
             bindkey "^[[1;5D" backward-word
 
+            nix-run-cwd() {
+              [[ -n $BUFFER ]] && zle push-line
+              BUFFER="nix run ."
+              zle accept-line
+            }
+            zle -N nix-run-cwd
+            bindkey -r '^N'
+            bindkey '^N' nix-run-cwd
+
             source ${pkgs.zsh-powerlevel10k}/share/zsh-powerlevel10k/powerlevel10k.zsh-theme
             source ${./p10k.zsh}
           '';
