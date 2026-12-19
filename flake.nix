@@ -18,6 +18,10 @@
       url = "github:oxcl/nix-flake-helium-browser";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    hyprwhspr = {
+      url = "github:goodroot/hyprwhspr";
+      inputs.nixpkgs-llama.follows = "nixpkgs";
+    };
     import-tree.url = "github:denful/import-tree";
     llm-agents.url = "github:numtide/llm-agents.nix";
     niri = {
@@ -29,7 +33,10 @@
       url = "github:notashelf/nvf";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    raito.url = "github:smoren-brk/raito";
+    raito = {
+      url = "github:higgs-porter-bridges/raito";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     self.submodules = true;
     spicetify-nix = {
       url = "github:Gerg-L/spicetify-nix";
@@ -37,7 +44,10 @@
     };
     steam-config-nix = {
       url = "github:different-name/steam-config-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs = {
+        flake-parts.follows = "flake-parts";
+        nixpkgs.follows = "nixpkgs";
+      };
     };
     wrappers = {
       url = "github:lassulus/wrappers";

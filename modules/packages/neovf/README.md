@@ -1,7 +1,7 @@
 # neovf
 
 Loki's Neovim config uses [nvf](https://github.com/notashelf/nvf). The files
-here came from [smoren-brk/neovf](https://github.com/smoren-brk/neovf) at
+here came from [higgs-porter-bridges/neovf](https://github.com/higgs-porter-bridges/neovf) at
 `efc7be0c5998de526ec568867d8aeff46f4d607d`. Edit them in this checkout.
 Keymaps live in [bind.nix](config/bind.nix), language support in
 [lsp.nix](config/lsp.nix), and plugins in [plugins.nix](config/plugins.nix).

@@ -3,7 +3,10 @@
 {
   flake-file.inputs.steam-config-nix = {
     url = "github:different-name/steam-config-nix";
-    inputs.nixpkgs.follows = "nixpkgs";
+    inputs = {
+      nixpkgs.follows = "nixpkgs";
+      flake-parts.follows = "flake-parts";
+    };
   };
 
   flake.modules.nixos.steam =

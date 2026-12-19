@@ -1,7 +1,10 @@
 { inputs, ... }:
 
 {
-  flake-file.inputs.raito.url = "github:smoren-brk/raito";
+  flake-file.inputs.raito = {
+    url = "github:higgs-porter-bridges/raito";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
 
   flake.modules.nixos.ddc-brightness =
     { pkgs, ... }:
