@@ -44,6 +44,9 @@
           settings = {
             "transcription.model" = "cohere_transcribe_2_nano";
             "labs.live_typing" = true;
+            "labs.unload_idle" = true;
+            "labs.unload_idle_minutes" = 5;
+            release_microphone_while_idle = true;
             paste_with_shift = true;
             indicator_position = "top";
             enable_on_launch = true;
