@@ -8,6 +8,7 @@
       gitfetch
       gnutar
       killall
+      libarchive
       nix-search-tv
       tealdeer
       tree
