@@ -102,6 +102,7 @@ ShellRoot {
     }
 
     OsdWindow { id: osd }
+    DictationGlow { id: dictationGlow }
     LockScreen { id: lockScreen }
     PolkitDialog { id: polkit }
 
@@ -136,6 +137,13 @@ ShellRoot {
     IpcHandler {
         target: "brightness"
         function step(delta: int): void { Brightness.step(delta) }
+    }
+
+    IpcHandler {
+        target: "dictation"
+        function start(): void { dictationGlow.start() }
+        function stop(): void { dictationGlow.stop() }
+        function toggle(): void { dictationGlow.toggle() }
     }
 
     // Per-monitor status bar & notification toasts
