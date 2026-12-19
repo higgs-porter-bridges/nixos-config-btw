@@ -37,6 +37,7 @@
 
       environment.systemPackages = [
         agents.antigravity-cli
+        agents.antigravity-hub
         agents.claude-code
         claudeDs
         pkgs.ripgrep

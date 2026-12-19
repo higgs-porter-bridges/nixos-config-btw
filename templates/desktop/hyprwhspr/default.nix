@@ -21,18 +21,24 @@
       hyprwhsprWrapper = inputs.wrappers.lib.wrapModule (
         { config, lib, ... }:
         let
-          rawPackage = inputs.hyprwhspr.packages.${config.pkgs.stdenv.hostPlatform.system}.default;
+          upstreamPackage = inputs.hyprwhspr.packages.${config.pkgs.stdenv.hostPlatform.system}.default;
+          rawPackage = upstreamPackage.overrideAttrs (old: {
+            postInstall = (old.postInstall or "") + ''
+              cp ${./pill.py} "$out/lib/hyprwhspr/lib/mic_osd/visualizations/pill.py"
+              ${config.pkgs.python3}/bin/python3 ${./patch-osd.py} "$out/lib/hyprwhspr/lib/mic_osd"
+            '';
+          });
           jsonFmt = config.pkgs.formats.json { };
           configFile = jsonFmt.generate "hyprwhspr-config.json" config.settings;
           micOsdCss = config.pkgs.writeText "mic-osd.css" ''
-            @define-color background-color ${theme.colors.background}F2;
+            @define-color background-color ${theme.colors.bg0}EB;
             @define-color border-color ${theme.colors.border};
             @define-color bar-color-left ${theme.colors.accent};
             @define-color bar-color-right ${theme.colors.cyan};
             @define-color recording-dot ${theme.colors.red};
-            @define-color text-color ${theme.colors.foreground};
+            @define-color text-color ${theme.colors.fg0};
             @define-color paused-dot ${theme.colors.yellow};
-            @define-color processing-dot ${theme.colors.green};
+            @define-color processing-dot ${theme.colors.accent};
             @define-color error-dot ${theme.colors.red};
             @define-color success-dot ${theme.colors.green};
           '';

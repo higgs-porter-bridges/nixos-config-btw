@@ -8,7 +8,7 @@
       fonts
       ghostty
       helium
-      hyprwhspr
+      hex
       ly
       mpv
       niri
