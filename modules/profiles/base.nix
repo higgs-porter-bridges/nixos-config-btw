@@ -5,7 +5,6 @@
     includes = with den.aspects; [
       access
       boot
-      fastfetch
       networking
       nix
       ssh

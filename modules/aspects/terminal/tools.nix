@@ -7,6 +7,7 @@
         btop
         btrfs-progs
         exfat
+        fastfetch
         gitfetch
         gnutar
         killall
