@@ -1,13 +1,57 @@
+{ inputs, ... }:
+
 {
   flake.modules.nixos.git =
     {
       pkgs,
       config,
       lib,
+      theme,
       wrap,
       ...
     }:
     let
+      yamlFmt = pkgs.formats.yaml { };
+      lazygitConfig = yamlFmt.generate "lazygit-config.yml" {
+        gui = {
+          nerdFontsVersion = "3";
+          border = "rounded";
+          theme = {
+            activeBorderColor = [
+              theme.colors.accent
+              "bold"
+            ];
+            inactiveBorderColor = [ theme.colors.border ];
+            searchingActiveBorderColor = [
+              theme.colors.magenta
+              "bold"
+            ];
+            optionsTextColor = [ theme.colors.accent ];
+            selectedLineBgColor = [ theme.colors.selection ];
+            cherryPickedCommitFgColor = [ theme.colors.accent ];
+            cherryPickedCommitBgColor = [ theme.colors.surface ];
+            unstagedChangesColor = [ theme.colors.red ];
+            defaultFgColor = [ theme.colors.foreground ];
+          };
+        };
+        git.pagers = [
+          {
+            colorArg = "always";
+            pager = "${lib.getExe pkgs.delta} --dark --paging=never --line-numbers --hyperlinks --hyperlinks-file-link-format=\"lazygit-edit://{path}:{line}\"";
+          }
+          {
+            colorArg = "always";
+            pager = "${lib.getExe pkgs.delta} --dark --paging=never --side-by-side --line-numbers --hyperlinks --hyperlinks-file-link-format=\"lazygit-edit://{path}:{line}\"";
+          }
+        ];
+      };
+
+      lazygit = inputs.wrappers.lib.wrapPackage {
+        inherit pkgs;
+        package = pkgs.lazygit;
+        env.LG_CONFIG_FILE = toString lazygitConfig;
+      };
+
       git = wrap "git" {
         settings = {
           user = {
@@ -68,6 +112,7 @@
           };
 
           alias = {
+            d = "!lumen diff";
             stat = "status -sb";
             graph = "log --graph --all --pretty=format:'%C(magenta)%h %C(white) %an %ar%C(auto) %D%n%s%n'";
             amend = "commit -S --amend";
@@ -93,7 +138,14 @@
     {
       environment.systemPackages = [
         pkgs.delta
+        pkgs.lumen
         git
+        lazygit
       ];
+
+      local.wrappers.zsh.settings.shellAliases = {
+        gd = "lumen diff";
+        lg = "lazygit";
+      };
     };
 }
