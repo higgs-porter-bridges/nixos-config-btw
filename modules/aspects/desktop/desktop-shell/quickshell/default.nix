@@ -75,13 +75,26 @@ in
       security.polkit.enable = true;
       services.upower.enable = true;
 
+      systemd.user.services.quickshell = {
+        description = "Quickshell desktop shell";
+        after = [ "graphical-session.target" ];
+        partOf = [ "graphical-session.target" ];
+        wantedBy = [ "graphical-session.target" ];
+        unitConfig = {
+          StartLimitIntervalSec = 60;
+          StartLimitBurst = 5;
+        };
+        serviceConfig = {
+          ExecStart = "${qs} --no-duplicate";
+          Restart = "on-failure";
+          RestartSec = 1;
+          TimeoutStopSec = 5;
+          # Keep detached apps launched from AppLauncher alive when quickshell restarts on rebuild.
+          KillMode = "process";
+        };
+      };
+
       local.wrappers.niri.settings = {
-        spawn-at-startup = [
-          [
-            qs
-            "--no-duplicate"
-          ]
-        ];
         binds = lib.mkMerge [
           (
             {
