@@ -138,15 +138,12 @@ Item {
                 implicitWidth: 38
                 implicitHeight: 38
                 radius: 9
-                clip: true
                 color: Qt.alpha(Qt.tint(Theme.surface, Qt.alpha(card.accent, 0.16)), 0.78)
 
-                Image {
+                RoundedImage {
                     id: notifImage
                     anchors.fill: parent
-                    visible: status === Image.Ready
-                    sourceSize: Qt.size(76, 76)
-                    fillMode: Image.PreserveAspectCrop
+                    radius: 9
                     source: card.resolveImageSource(card.entry.image)
                 }
 
@@ -156,7 +153,11 @@ Item {
                     visible: notifImage.status !== Image.Ready && status === Image.Ready
                     width: 26
                     height: 26
-                    sourceSize: Qt.size(32, 32)
+                    asynchronous: true
+                    smooth: true
+                    mipmap: true
+                    readonly property int dprSize: Math.max(48, Math.ceil(width * (Screen.devicePixelRatio || 1)))
+                    sourceSize: Qt.size(dprSize, dprSize)
                     fillMode: Image.PreserveAspectFit
                     source: card.resolveImageSource(card.entry.appIcon)
                 }
@@ -212,7 +213,7 @@ Item {
                         visible: hover.hovered || dismissBtn.visualFocus
                         compact: true
                         pillHeight: 20
-                        label: "×"
+                        symbol: "close"
                         accessibleName: "Dismiss notification"
                         onActivated: card.entry.dismiss()
                     }

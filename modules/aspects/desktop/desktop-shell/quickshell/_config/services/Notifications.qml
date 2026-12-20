@@ -8,6 +8,8 @@ Singleton {
     id: store
 
     property var entries: []
+    property var _byId: ({})
+    property int _nextId: 1
     property bool centerOpen: false
     property bool dnd: false
 
@@ -15,6 +17,10 @@ Singleton {
     readonly property var toasts: entries.filter(e => e.showToast).slice(0, 3)
     readonly property bool unread: history.some(e => e.unread)
     readonly property int count: history.length
+
+    function entryById(id) {
+        return _byId[id] ?? null
+    }
 
     function toggleDnd() {
         dnd = !dnd
@@ -33,8 +39,15 @@ Singleton {
     }
 
     function remove(entry) {
+        if (!entry) return
+        const id = entry.entryId
         entries = entries.filter(e => e !== entry)
-        entry.destroy()
+        Qt.callLater(() => {
+            const nextMap = Object.assign({}, store._byId)
+            delete nextMap[id]
+            store._byId = nextMap
+            if (entry) entry.destroy()
+        })
     }
 
     function clearHistory() {
@@ -59,7 +72,9 @@ Singleton {
         imageSupported: true
         onNotification: notice => {
             notice.tracked = true
-            const entry = entryTemplate.createObject(store, { store: store, notice: notice })
+            const id = store._nextId++
+            const entry = entryTemplate.createObject(store, { store: store, notice: notice, entryId: id })
+            store._byId = Object.assign({}, store._byId, { [id]: entry })
             store.entries = [entry].concat(store.entries)
             if (store.history.length > 100) {
                 store.history[store.history.length - 1].dismiss()

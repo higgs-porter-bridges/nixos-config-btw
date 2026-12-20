@@ -14,6 +14,7 @@ PanelWindow {
     property string pendingActionId: ""
 
     signal lockRequested()
+    signal suspendRequested()
 
     readonly property var actions: [
         { id: "lock", label: "Lock", symbol: "lock", key: "L", danger: false, confirm: false },
@@ -21,11 +22,6 @@ PanelWindow {
         { id: "reboot", label: "Reboot", symbol: "restart_alt", key: "R", danger: true, confirm: true },
         { id: "poweroff", label: "Power Off", symbol: "power_settings_new", key: "P", danger: true, confirm: true }
     ]
-
-    property real animProgress: open ? 1 : 0
-    Behavior on animProgress {
-        NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic }
-    }
 
     function openOn(output) {
         if (output) screen = output
@@ -51,8 +47,7 @@ PanelWindow {
         if (action.id === "lock") {
             lockRequested()
         } else if (action.id === "suspend") {
-            lockRequested()
-            Quickshell.execDetached(["systemctl", "suspend"])
+            suspendRequested()
         } else if (action.id === "reboot") {
             Quickshell.execDetached(["systemctl", "reboot"])
         } else if (action.id === "poweroff") {
@@ -60,7 +55,7 @@ PanelWindow {
         }
     }
 
-    visible: open || animProgress > 0
+    visible: open
     color: "transparent"
     anchors { top: true; bottom: true; left: true; right: true }
     exclusionMode: ExclusionMode.Ignore
@@ -72,7 +67,7 @@ PanelWindow {
     // Subtle dim scrim
     Rectangle {
         anchors.fill: parent
-        color: Qt.alpha(Theme.bg0, 0.28 * power.animProgress)
+        color: Qt.alpha(Theme.bg0, 0.28)
     }
 
     MouseArea {
@@ -135,7 +130,6 @@ PanelWindow {
             anchors.centerIn: parent
             width: card.implicitWidth
             height: card.implicitHeight
-            opacity: power.animProgress
 
             RectangularShadow {
                 anchors.fill: card

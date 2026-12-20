@@ -15,6 +15,7 @@ Scope {
     property string password: ""
     property string statusMessage: ""
     property bool authenticating: false
+    property bool pendingSuspend: false
     property int shakeCount: 0
 
     function lock() {
@@ -23,6 +24,27 @@ Scope {
         statusMessage = ""
         authenticating = false
         locked = true
+    }
+
+    function lockAndSuspend() {
+        pendingSuspend = true
+        if (locked) {
+            suspendTimer.restart()
+        } else {
+            lock()
+            // Wait briefly for ext-session-lock-v1 surface commit before suspending
+            suspendTimer.restart()
+        }
+    }
+
+    Timer {
+        id: suspendTimer
+        interval: 200
+        onTriggered: {
+            if (!root.pendingSuspend) return
+            root.pendingSuspend = false
+            Quickshell.execDetached(["systemctl", "suspend"])
+        }
     }
 
     function submitPassword() {
@@ -184,12 +206,10 @@ Scope {
                             anchors { fill: parent; leftMargin: 16; rightMargin: 10 }
                             spacing: 10
 
-                            BarText {
-                                font.family: Theme.fontIcon
-                                font.pixelSize: 15
-                                font.weight: Font.Normal
+                            SymbolIcon {
+                                size: 17
                                 color: root.authenticating ? Theme.accent : Theme.secondary
-                                text: root.authenticating ? "󰔟" : "󰌾"
+                                name: root.authenticating ? "hourglass_top" : "lock"
                             }
 
                             TextField {
@@ -207,7 +227,6 @@ Scope {
                                 placeholderTextColor: Theme.muted
                                 selectionColor: Theme.accent
                                 selectedTextColor: Theme.background
-                                text: root.password
                                 onTextEdited: {
                                     root.password = text
                                     if (root.statusMessage.length > 0) root.statusMessage = ""
@@ -218,15 +237,36 @@ Scope {
                                     root.statusMessage = ""
                                 }
 
-                                Component.onCompleted: forceActiveFocus()
+                                Connections {
+                                    target: root
+                                    function onPasswordChanged() {
+                                        if (pwField.text !== root.password) {
+                                            pwField.text = root.password
+                                            pwField.cursorPosition = pwField.text.length
+                                        }
+                                    }
+                                    function onAuthenticatingChanged() {
+                                        if (!root.authenticating && root.locked) {
+                                            Qt.callLater(() => pwField.forceActiveFocus())
+                                        }
+                                    }
+                                }
+
+                                Component.onCompleted: {
+                                    text = root.password
+                                    forceActiveFocus()
+                                }
                             }
 
-                            BarText {
+                            GlassButton {
                                 visible: Niri.hasMultipleLayouts
-                                font.pixelSize: 10
-                                font.weight: Font.Bold
-                                color: Theme.muted
-                                text: Niri.keyboardLayoutShort
+                                pillHeight: 22
+                                label: Niri.keyboardLayoutShort
+                                accessibleName: "Switch keyboard layout"
+                                onActivated: {
+                                    Niri.switchKeyboardLayout()
+                                    pwField.forceActiveFocus()
+                                }
                             }
 
                             GlassButton {
@@ -234,7 +274,7 @@ Scope {
                                 pillHeight: 28
                                 active: root.password.length > 0
                                 enabled: !root.authenticating && root.password.length > 0
-                                glyph: ""
+                                symbol: "arrow_forward"
                                 accessibleName: "Unlock"
                                 onActivated: root.submitPassword()
                             }
@@ -271,12 +311,11 @@ Scope {
                     anchors { fill: parent; leftMargin: 14; rightMargin: 10 }
                     spacing: 10
 
-                    BarText {
-                        font.family: Theme.fontIcon
-                        font.pixelSize: 14
-                        font.weight: Font.Normal
+                    SymbolIcon {
+                        size: 16
+                        filled: Media.isPlaying
                         color: Media.isPlaying ? Theme.accent : Theme.muted
-                        text: "󰎈"
+                        name: "music_note"
                     }
 
                     BarText {
@@ -292,7 +331,8 @@ Scope {
                         compact: true
                         pillHeight: 24
                         enabled: Media.canToggle
-                        glyph: Media.isPlaying ? "󰏤" : "󰐊"
+                        symbol: Media.isPlaying ? "pause" : "play_arrow"
+                        symbolFilled: true
                         accessibleName: Media.isPlaying ? "Pause" : "Play"
                         onActivated: Media.togglePlaying()
                     }

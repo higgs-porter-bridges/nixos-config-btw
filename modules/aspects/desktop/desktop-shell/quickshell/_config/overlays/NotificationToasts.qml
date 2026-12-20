@@ -12,6 +12,10 @@ PanelWindow {
     readonly property int cardWidth: Math.min(350, (screen?.width ?? 390) - 24)
     property var toastCards: []
 
+    ListModel {
+        id: toastModel
+    }
+
     function syncToastCards() {
         const items = []
         for (let i = 0; i < toastList.count; i++) {
@@ -19,6 +23,44 @@ PanelWindow {
             if (c) items.push(c)
         }
         toastCards = items
+    }
+
+    // Incrementally diff toastModel so existing visible toasts keep their hover state and don't re-animate.
+    function syncToastModel() {
+        const desired = window.showOnOutput ? Notifications.toasts : []
+        const desiredIds = desired.map(e => e.entryId)
+
+        for (let i = toastModel.count - 1; i >= 0; i--) {
+            if (desiredIds.indexOf(toastModel.get(i).entryId) === -1) {
+                toastModel.remove(i)
+            }
+        }
+
+        for (let i = 0; i < desired.length; i++) {
+            const id = desired[i].entryId
+            let curIdx = -1
+            for (let j = i; j < toastModel.count; j++) {
+                if (toastModel.get(j).entryId === id) {
+                    curIdx = j
+                    break
+                }
+            }
+            if (curIdx === -1) {
+                toastModel.insert(i, { entryId: id })
+            } else if (curIdx !== i) {
+                toastModel.move(curIdx, i, 1)
+            }
+        }
+
+        Qt.callLater(window.syncToastCards)
+    }
+
+    onShowOnOutputChanged: syncToastModel()
+    Component.onCompleted: syncToastModel()
+
+    Connections {
+        target: Notifications
+        function onToastsChanged() { window.syncToastModel() }
     }
 
     component ToastRegion: Region {
@@ -39,7 +81,7 @@ PanelWindow {
         }
     }
 
-    visible: showOnOutput && Notifications.toasts.length > 0
+    visible: showOnOutput && toastModel.count > 0
     anchors { top: true; right: true }
     margins { top: 0; right: 0 }
     exclusionMode: ExclusionMode.Ignore
@@ -65,31 +107,22 @@ PanelWindow {
 
         Repeater {
             id: toastList
-            model: window.showOnOutput ? Notifications.toasts : []
+            model: toastModel
             onItemAdded: Qt.callLater(window.syncToastCards)
             onItemRemoved: Qt.callLater(window.syncToastCards)
 
             delegate: NotificationCard {
                 id: toastCard
-                required property var modelData
+                required property int entryId
+                readonly property NotificationEntry entryObj: Notifications.entryById(entryId)
                 width: column.width
-                entry: modelData
+                entry: entryObj
                 condensed: true
                 standalone: true
                 pauseOnHover: true
 
-                opacity: 0
-
-                Component.onCompleted: enterAnim.start()
-
-                NumberAnimation {
-                    id: enterAnim
-                    target: toastCard
-                    property: "opacity"
-                    from: 0; to: 1
-                    duration: Theme.animNormal
-                    easing.type: Easing.OutCubic
-                }
+                onActionInvoked: if (entryObj) entryObj.showToast = false
+                onActivated: if (entryObj) entryObj.showToast = false
             }
         }
     }

@@ -6,6 +6,7 @@ Scope {
     id: entry
     required property var store
     required property Notification notice
+    required property int entryId
     property var archive: ({})
     property date received: new Date()
     property bool unread: false
@@ -31,6 +32,18 @@ Scope {
 
     property int _timeoutMs: 0
     property bool _hasTimer: false
+    property bool _announceQueued: false
+
+    function queueUpdate() {
+        if (_announceQueued) return
+        _announceQueued = true
+        Qt.callLater(() => {
+            entry._announceQueued = false
+            if (!entry.notice) return
+            entry.received = new Date()
+            entry.announce(false)
+        })
+    }
 
     function announce(replay) {
         if (!notice) return
@@ -84,10 +97,10 @@ Scope {
 
     Connections {
         target: entry.notice
-        function onSummaryChanged() { entry.announce(false) }
-        function onBodyChanged() { entry.announce(false) }
-        function onExpireTimeoutChanged() { entry.announce(false) }
-        function onUrgencyChanged() { entry.announce(false) }
+        function onSummaryChanged() { entry.queueUpdate() }
+        function onBodyChanged() { entry.queueUpdate() }
+        function onExpireTimeoutChanged() { entry.queueUpdate() }
+        function onUrgencyChanged() { entry.queueUpdate() }
         function onClosed(reason) {
             timer.stop()
             entry.showToast = false

@@ -25,14 +25,19 @@ Scope {
     readonly property var flow: agent.flow
     readonly property bool active: agent.isActive && !!flow
 
+    Connections {
+        target: root.flow ?? null
+        function onIsResponseRequiredChanged() {
+            if (root.flow && root.flow.isResponseRequired) {
+                dialog.forceFocusTimer.restart()
+            }
+        }
+    }
+
     PanelWindow {
         id: dialog
 
         property alias forceFocusTimer: focusTimer
-        property real animProgress: root.active ? 1 : 0
-        Behavior on animProgress {
-            NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic }
-        }
 
         function submit() {
             if (!root.flow || !root.flow.isResponseRequired) return
@@ -46,7 +51,7 @@ Scope {
             if (root.flow) root.flow.cancelAuthenticationRequest()
         }
 
-        visible: root.active || animProgress > 0
+        visible: root.active
         color: "transparent"
         anchors { top: true; bottom: true; left: true; right: true }
         exclusionMode: ExclusionMode.Ignore
@@ -61,16 +66,22 @@ Scope {
             onTriggered: passwordInput.forceActiveFocus()
         }
 
+        Shortcut {
+            sequence: "Escape"
+            context: Qt.ApplicationShortcut
+            enabled: root.active
+            onActivated: dialog.cancel()
+        }
+
         Rectangle {
             anchors.fill: parent
-            color: Qt.alpha(Theme.bg0, 0.30 * dialog.animProgress)
+            color: Qt.alpha(Theme.bg0, 0.30)
         }
 
         Item {
             anchors.centerIn: parent
             width: Math.min(420, dialog.width - 32)
             height: card.height
-            opacity: dialog.animProgress
 
             RectangularShadow {
                 anchors.fill: card
@@ -101,13 +112,12 @@ Scope {
                             radius: Theme.radiusMd
                             color: Qt.alpha(Theme.accent, 0.18)
 
-                            BarText {
+                            SymbolIcon {
                                 anchors.centerIn: parent
-                                font.family: Theme.fontIcon
-                                font.pixelSize: 19
-                                font.weight: Font.Normal
+                                size: 22
+                                filled: true
                                 color: Theme.accent
-                                text: "󰒃"
+                                name: "shield_lock"
                             }
                         }
 

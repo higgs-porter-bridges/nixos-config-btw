@@ -67,11 +67,23 @@ Singleton {
         return Quickshell.screens.find(s => s.name === focusedOutput) ?? Quickshell.screens[0] ?? null
     }
 
-    function recomputeOccupied(winWsMap, wsList) {
+    function workspaceActiveTitle(wsId) {
+        const winId = windowByWorkspace[wsId]
+        if (winId === null || winId === undefined) return ""
+        return windowTitles[winId] ?? ""
+    }
+
+    function recomputeOccupied(winWsMap, wsList, wsWinMap) {
         const occ = {}
         for (const key in winWsMap) {
             const wsId = winWsMap[key]
             if (wsId !== null && wsId !== undefined) occ[wsId] = true
+        }
+        if (wsWinMap) {
+            for (const wsKey in wsWinMap) {
+                const activeWin = wsWinMap[wsKey]
+                if (activeWin !== null && activeWin !== undefined) occ[wsKey] = true
+            }
         }
         if (wsList) {
             for (const ws of wsList) {
@@ -99,7 +111,7 @@ Singleton {
             windowByWorkspace = windows
             urgentWorkspaces = urgent
             workspaces = items
-            recomputeOccupied(windowWorkspaces, items)
+            recomputeOccupied(windowWorkspaces, items, windows)
         } else if (event.WorkspaceActivated) {
             const ev = event.WorkspaceActivated
             const ws = workspaces.find(w => w.id === ev.id)
@@ -109,7 +121,9 @@ Singleton {
             }
         } else if (event.WorkspaceActiveWindowChanged) {
             const change = event.WorkspaceActiveWindowChanged
-            windowByWorkspace = Object.assign({}, windowByWorkspace, { [change.workspace_id]: change.active_window_id })
+            const nextWinByWs = Object.assign({}, windowByWorkspace, { [change.workspace_id]: change.active_window_id })
+            windowByWorkspace = nextWinByWs
+            recomputeOccupied(windowWorkspaces, workspaces, nextWinByWs)
         } else if (event.WorkspaceUrgencyChanged) {
             const ev = event.WorkspaceUrgencyChanged
             const next = Object.assign({}, urgentWorkspaces)
@@ -125,7 +139,7 @@ Singleton {
             }
             windowTitles = titles
             windowWorkspaces = winWs
-            recomputeOccupied(winWs, workspaces)
+            recomputeOccupied(winWs, workspaces, windowByWorkspace)
         } else if (event.WindowOpenedOrChanged) {
             const w = event.WindowOpenedOrChanged.window
             const title = w.title || w.app_id || ""
@@ -135,7 +149,7 @@ Singleton {
             if (windowWorkspaces[w.id] !== w.workspace_id) {
                 const nextWinWs = Object.assign({}, windowWorkspaces, { [w.id]: w.workspace_id })
                 windowWorkspaces = nextWinWs
-                recomputeOccupied(nextWinWs, workspaces)
+                recomputeOccupied(nextWinWs, workspaces, windowByWorkspace)
             }
         } else if (event.WindowClosed) {
             const id = event.WindowClosed.id
@@ -148,7 +162,7 @@ Singleton {
                 const nextWinWs = Object.assign({}, windowWorkspaces)
                 delete nextWinWs[id]
                 windowWorkspaces = nextWinWs
-                recomputeOccupied(nextWinWs, workspaces)
+                recomputeOccupied(nextWinWs, workspaces, windowByWorkspace)
             }
         } else if (event.KeyboardLayoutsChanged) {
             const kb = event.KeyboardLayoutsChanged.keyboard_layouts
@@ -167,7 +181,12 @@ Singleton {
         id: events
         path: Quickshell.env("NIRI_SOCKET") ?? ""
         connected: path.length > 0
-        onConnectionStateChanged: if (connected) write('"EventStream"\n')
+        onConnectionStateChanged: {
+            if (connected) {
+                write('"EventStream"\n')
+                flush()
+            }
+        }
         parser: SplitParser {
             onRead: line => {
                 try {

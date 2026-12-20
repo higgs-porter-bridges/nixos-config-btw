@@ -30,6 +30,7 @@ Singleton {
         bands2 = Qt.vector4d(0, 0, 0, 0)
         bands3 = Qt.vector4d(0, 0, 0, 0)
         energy = 0.0
+        time = 0.0
     }
 
     onWantsAudioChanged: {
@@ -101,7 +102,7 @@ Singleton {
                     spectrum.bands2 = Qt.vector4d(s[8], s[9], s[10], s[11])
                     spectrum.bands3 = Qt.vector4d(s[12], s[13], s[14], s[15])
                     spectrum.energy = Math.min(1.0, (sum / 16.0) * 1.45)
-                    spectrum.time += 0.01667
+                    spectrum.time = (spectrum.time + 0.01667) % 3600.0
                 }
             }
         }

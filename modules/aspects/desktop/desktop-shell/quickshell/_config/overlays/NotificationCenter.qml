@@ -12,11 +12,6 @@ PanelWindow {
     property bool open: false
     property var expandedGroups: ({})
 
-    property real animProgress: open ? 1 : 0
-    Behavior on animProgress {
-        NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic }
-    }
-
     function openOn(output) {
         if (output) screen = output
         expandedGroups = ({})
@@ -36,7 +31,7 @@ PanelWindow {
     }
 
     readonly property var groups: {
-        if (!open && animProgress <= 0) return []
+        if (!open) return []
         const map = {}
         const list = []
         for (const entry of Notifications.history) {
@@ -57,7 +52,7 @@ PanelWindow {
         expandedGroups = next
     }
 
-    visible: open || animProgress > 0
+    visible: open
     color: "transparent"
     anchors { top: true; bottom: true; left: true; right: true }
     exclusionMode: ExclusionMode.Ignore
@@ -87,7 +82,6 @@ PanelWindow {
         anchors.bottomMargin: Theme.barMargin
         width: Math.min(368, Math.max(290, center.width - Theme.barOuterWidth - Theme.barMargin * 2))
         height: sheet.height
-        opacity: center.animProgress
 
         RectangularShadow {
             anchors.fill: sheet
@@ -163,7 +157,7 @@ PanelWindow {
                 GlassButton {
                     compact: true
                     pillHeight: 24
-                    label: "×"
+                    symbol: "close"
                     accessibleName: "Close notifications"
                     onActivated: center.close()
                 }
@@ -256,7 +250,7 @@ PanelWindow {
                                 GlassButton {
                                     compact: true
                                     pillHeight: 22
-                                    label: "×"
+                                    symbol: "close"
                                     accessibleName: "Clear " + groupColumn.modelData.key + " notifications"
                                     onActivated: Notifications.clearGroup(groupColumn.modelData.items)
                                 }

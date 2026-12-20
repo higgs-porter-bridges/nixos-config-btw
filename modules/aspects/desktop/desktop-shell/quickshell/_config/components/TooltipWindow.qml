@@ -11,11 +11,6 @@ PopupWindow {
     property string text: ""
     property bool open: false
 
-    property real animProgress: open ? 1 : 0
-    Behavior on animProgress {
-        NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }
-    }
-
     function showFor(item, label) {
         if (!item || !label) {
             hide()
@@ -39,7 +34,7 @@ PopupWindow {
         open = false
     }
 
-    visible: (open || animProgress > 0) && anchorItem !== null && text.length > 0
+    visible: open && anchorItem !== null && text.length > 0
     color: "transparent"
     implicitWidth: Math.ceil(pill.implicitWidth) + 8
     implicitHeight: Math.ceil(pill.implicitHeight) + 8
@@ -70,7 +65,6 @@ PopupWindow {
         implicitWidth: labelText.implicitWidth + 20
         implicitHeight: 26
         radius: Theme.radiusSm
-        opacity: tip.animProgress
 
         BarText {
             id: labelText

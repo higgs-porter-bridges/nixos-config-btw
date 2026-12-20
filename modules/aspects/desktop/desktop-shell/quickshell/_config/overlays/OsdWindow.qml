@@ -16,11 +16,6 @@ PanelWindow {
     property string glyph: "volume_up"
     property string label: ""
 
-    property real animProgress: open ? 1 : 0
-    Behavior on animProgress {
-        NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic }
-    }
-
     function showOsd(k, frac, muted, iconGlyph, textLabel) {
         const target = Niri.screenForFocusedOutput()
         if (target) screen = target
@@ -33,13 +28,13 @@ PanelWindow {
         hideTimer.restart()
     }
 
-    visible: open || animProgress > 0
+    visible: open
     color: "transparent"
     anchors { bottom: true }
     margins.bottom: 36
     exclusionMode: ExclusionMode.Ignore
-    implicitWidth: 272
-    implicitHeight: 74
+    implicitWidth: 282
+    implicitHeight: 82
     WlrLayershell.namespace: "quickshell-osd"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
@@ -70,7 +65,6 @@ PanelWindow {
 
     Item {
         anchors.fill: parent
-        opacity: osd.animProgress
 
         RectangularShadow {
             anchors.fill: pill
@@ -83,7 +77,7 @@ PanelWindow {
         PanelSurface {
             id: pill
             anchors.centerIn: parent
-            width: 244
+            width: 254
             height: 46
             radius: height / 2
 
@@ -107,7 +101,7 @@ PanelWindow {
                 }
 
                 BarText {
-                    Layout.preferredWidth: 44
+                    Layout.minimumWidth: 44
                     horizontalAlignment: Text.AlignRight
                     font.pixelSize: 11
                     font.weight: Font.DemiBold

@@ -78,6 +78,9 @@ PanelWindow {
     }
 
     visible: active || animProgress > 0.001
+    onVisibleChanged: {
+        if (!visible) shaderTime = 0.0
+    }
     color: "transparent"
     anchors {
         top: true
@@ -97,7 +100,7 @@ PanelWindow {
         running: root.visible
         onTriggered: {
             const dt = Math.min(frameTime, 0.05)
-            root.shaderTime += dt * (1.0 + 0.35 * root.transcribingProgress)
+            root.shaderTime = (root.shaderTime + dt * (1.0 + 0.35 * root.transcribingProgress)) % 3600.0
         }
     }
 
@@ -128,7 +131,7 @@ PanelWindow {
     // Safety cutoff so the overlay can never stay stuck if Hex exits or hangs.
     Timer {
         id: maxTranscribeTimer
-        interval: 4000
+        interval: 9000
         onTriggered: root.finish()
     }
 
