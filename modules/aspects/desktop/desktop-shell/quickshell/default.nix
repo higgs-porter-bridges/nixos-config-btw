@@ -94,27 +94,27 @@ in
 
       local.wrappers.niri.settings = {
         binds = lib.mkMerge [
-          (
-            {
-              "Mod+D" = mkIpcBind "Open application launcher" [
-                "launcher"
-                "toggle"
-              ];
-              "Mod+N" = mkIpcBind "Toggle notification center" [
-                "notifications"
-                "toggle"
-              ];
-              "Mod+A" = mkIpcBind "Toggle control center" [
-                "controlCenter"
-                "toggle"
-              ];
-              "Mod+X" = mkIpcBind "Open power menu" [
-                "power"
-                "toggle"
-              ];
-            }
-            // lib.optionalAttrs config.hardware.i2c.enable {
-              XF86MonBrightnessUp = lib.mkForce {
+          {
+            "Mod+D" = mkIpcBind "Open application launcher" [
+              "launcher"
+              "toggle"
+            ];
+            "Mod+N" = mkIpcBind "Toggle notification center" [
+              "notifications"
+              "toggle"
+            ];
+            "Mod+A" = mkIpcBind "Toggle control center" [
+              "controlCenter"
+              "toggle"
+            ];
+            "Mod+X" = mkIpcBind "Open power menu" [
+              "power"
+              "toggle"
+            ];
+          }
+          (lib.mkIf config.hardware.i2c.enable (
+            lib.mkAfter {
+              XF86MonBrightnessUp = {
                 _attrs.allow-when-locked = true;
                 spawn = [
                   qs
@@ -125,7 +125,7 @@ in
                   "10"
                 ];
               };
-              XF86MonBrightnessDown = lib.mkForce {
+              XF86MonBrightnessDown = {
                 _attrs.allow-when-locked = true;
                 spawn = [
                   qs
@@ -137,7 +137,7 @@ in
                 ];
               };
             }
-          )
+          ))
           (lib.mkIf (config.programs.hex.enable or false) (
             lib.mkAfter {
               Control_R = {
