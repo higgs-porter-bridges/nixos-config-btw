@@ -5,9 +5,9 @@ import "../services"
 ScrollBar {
     id: root
 
-    property bool active: false
+    property bool needed: false
 
-    policy: active ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
+    policy: needed ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
     width: 4
     padding: 0
 

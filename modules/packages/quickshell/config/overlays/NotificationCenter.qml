@@ -158,7 +158,7 @@ DrawerOverlay {
                 boundsBehavior: Flickable.StopAtBounds
 
                 ScrollBar.vertical: GlassScrollBar {
-                    active: viewport.hasScrollbar
+                    needed: viewport.hasScrollbar
                 }
 
                 Column {

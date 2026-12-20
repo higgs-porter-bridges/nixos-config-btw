@@ -640,7 +640,7 @@ PanelWindow {
                     }
 
                     ScrollBar.vertical: GlassScrollBar {
-                        active: list.hasScrollbar
+                        needed: list.hasScrollbar
                     }
 
                     delegate: Rectangle {

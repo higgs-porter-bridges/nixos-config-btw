@@ -100,7 +100,7 @@ PopupWindow {
             boundsBehavior: Flickable.StopAtBounds
 
             ScrollBar.vertical: GlassScrollBar {
-                active: menuFlick.hasScrollbar
+                needed: menuFlick.hasScrollbar
             }
 
             Column {

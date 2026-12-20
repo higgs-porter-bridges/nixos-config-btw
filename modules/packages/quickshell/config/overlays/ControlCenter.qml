@@ -50,7 +50,7 @@ DrawerOverlay {
         boundsBehavior: Flickable.StopAtBounds
 
         ScrollBar.vertical: GlassScrollBar {
-            active: ccFlick.hasScrollbar
+            needed: ccFlick.hasScrollbar
         }
 
         ColumnLayout {

@@ -77,7 +77,7 @@ DrawerOverlay {
         boundsBehavior: Flickable.StopAtBounds
 
         ScrollBar.vertical: GlassScrollBar {
-            active: mixerFlick.hasScrollbar
+            needed: mixerFlick.hasScrollbar
         }
 
         ColumnLayout {
