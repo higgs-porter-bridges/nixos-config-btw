@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.fastfetch =
+  den.aspects.fastfetch.nixos =
     { wrap, ... }:
     {
       environment.systemPackages = [

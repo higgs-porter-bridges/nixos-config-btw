@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.amd-gpu = {
+  den.aspects.amd-gpu.nixos = {
     services.lact.enable = true;
     hardware.amdgpu.overdrive.enable = true;
 

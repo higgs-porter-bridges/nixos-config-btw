@@ -1,12 +1,9 @@
 # Loki's existing layout; used only to generate its mount configuration.
 # Do not run Disko's destroy/format modes to adopt an existing installation.
-{ inputs, ... }:
 let
   disk = "/dev/disk/by-id/nvme-KINGSTON_SNV3S1000G_50026B76875ACBF6";
 in
 {
-  imports = [ inputs.disko.nixosModules.disko ];
-
   disko.devices.disk.main = {
     type = "disk";
     device = disk;

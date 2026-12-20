@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.ghostty =
+  den.aspects.ghostty.nixos =
     {
       pkgs,
       theme,

@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.amd-cpu =
+  den.aspects.amd-cpu.nixos =
     { config, lib, ... }:
     {
       hardware.cpu.amd = {

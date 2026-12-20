@@ -1,18 +1,16 @@
-{ inputs, ... }:
-
 {
   flake-file.inputs.raito = {
     url = "github:higgs-porter-bridges/raito";
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  flake.modules.nixos.ddc-brightness =
-    { system, ... }:
+  den.aspects.ddc-brightness.nixos =
+    { inputs', ... }:
     {
       hardware.i2c.enable = true;
 
       environment.systemPackages = [
-        inputs.raito.packages.${system}.default
+        inputs'.raito.packages.default
       ];
 
       local.wrappers.niri.settings.binds = {

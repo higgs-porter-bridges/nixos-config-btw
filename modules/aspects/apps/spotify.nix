@@ -6,9 +6,9 @@
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  flake.modules.nixos.spotify =
+  den.aspects.spotify.nixos =
     {
-      system,
+      inputs',
       theme,
       ...
     }:
@@ -19,7 +19,7 @@
 
       programs.spicetify =
         let
-          spicePkgs = inputs.spicetify-nix.legacyPackages.${system};
+          spicePkgs = inputs'.spicetify-nix.legacyPackages;
         in
         {
           enable = true;
@@ -64,6 +64,5 @@
             misc = border;
           };
         };
-
     };
 }

@@ -12,18 +12,18 @@
     };
   };
 
-  flake.modules.nixos.nix =
+  den.aspects.nix.nixos =
     {
       config,
+      inputs',
       lib,
       pkgs,
-      system,
       wrapCustom,
       ...
     }:
     let
       autoFollowModule = inputs.wrappers.lib.wrapModule {
-        package = inputs.nix-auto-follow.packages.${system}.default;
+        package = inputs'.nix-auto-follow.packages.default;
       };
       autoFollow = wrapCustom "auto-follow" autoFollowModule { };
     in

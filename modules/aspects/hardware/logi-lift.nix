@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.logi-lift = {
+  den.aspects.logi-lift.nixos = {
     hardware.logitech.wireless.enable = true;
 
     services.logiops = {

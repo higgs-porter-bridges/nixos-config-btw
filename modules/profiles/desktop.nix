@@ -1,20 +1,18 @@
-{ config, ... }:
+{ den, ... }:
 
 {
-  flake.modules.nixos.profile-desktop = {
-    imports = with config.flake.modules.nixos; [
-      apps
-      audio
-      fonts
-      ghostty
-      helium
-      hex
-      ly
-      mpv
-      niri
-      quickshell
-      spotify
-      zathura
-    ];
-  };
+  den.aspects.profile-desktop.includes = with den.aspects; [
+    apps
+    audio
+    fonts
+    ghostty
+    helium
+    hex
+    ly
+    mpv
+    niri
+    quickshell
+    spotify
+    zathura
+  ];
 }

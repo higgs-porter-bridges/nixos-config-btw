@@ -1,4 +1,4 @@
-{ inputs, config, ... }:
+{ inputs, ... }:
 
 {
   flake-file.inputs.nvf = {
@@ -19,11 +19,11 @@
         }).neovim;
     };
 
-  flake.modules.nixos.neovim =
-    { pkgs, system, ... }:
+  den.aspects.neovim.nixos =
+    { pkgs, self', ... }:
     {
       environment.systemPackages = with pkgs; [
-        config.flake.packages.${system}.neovf
+        self'.packages.neovf
 
         ripgrep
         tree-sitter

@@ -1,11 +1,10 @@
 {
-  flake.modules.nixos.access =
+  den.aspects.access.nixos =
     {
       pkgs,
       lib,
       ...
     }:
-
     {
       security.doas = {
         enable = true;

@@ -9,7 +9,7 @@
     };
   };
 
-  flake.modules.nixos.steam =
+  den.aspects.steam.nixos =
     { lib, pkgs, ... }:
     let
       gamescopeBase = [

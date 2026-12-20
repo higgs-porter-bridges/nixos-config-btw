@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.ly =
+  den.aspects.ly.nixos =
     { lib, ... }:
     {
       services.displayManager = {

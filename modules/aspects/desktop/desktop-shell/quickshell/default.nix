@@ -1,11 +1,9 @@
 {
   inputs,
-  config,
   lib,
   ...
 }:
 let
-  flakeConfig = config;
   defaultColors = import ../../../../packages/carbonfox.nix;
   mkQuickshell =
     {
@@ -28,19 +26,19 @@ in
       packages.quickshell = mkQuickshell { inherit pkgs; };
     };
 
-  flake.modules.nixos.quickshell =
+  den.aspects.quickshell.nixos =
     {
       config,
       pkgs,
       lib,
-      system,
+      self',
       theme,
       ...
     }:
     let
       shell =
         if theme.colors == defaultColors then
-          flakeConfig.flake.packages.${system}.quickshell
+          self'.packages.quickshell
         else
           mkQuickshell {
             inherit pkgs;

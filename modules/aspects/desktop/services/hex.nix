@@ -6,11 +6,11 @@
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  flake.modules.nixos.hex =
+  den.aspects.hex.nixos =
     {
+      inputs',
       lib,
       pkgs,
-      system,
       wrapCustom,
       ...
     }:
@@ -29,7 +29,7 @@
           };
 
           config = {
-            package = inputs.hex.packages.${system}.hex;
+            package = inputs'.hex.packages.hex;
             passthru.settingsFile = settingsFile;
           };
         }

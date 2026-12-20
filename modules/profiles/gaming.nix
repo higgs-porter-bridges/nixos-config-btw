@@ -1,11 +1,9 @@
-{ config, ... }:
+{ den, ... }:
 
 {
-  flake.modules.nixos.profile-gaming = {
-    imports = with config.flake.modules.nixos; [
-      emulation
-      performance
-      steam
-    ];
-  };
+  den.aspects.profile-gaming.includes = with den.aspects; [
+    emulation
+    performance
+    steam
+  ];
 }

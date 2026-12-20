@@ -1,25 +1,27 @@
-{ config, ... }:
+{ den, ... }:
 
 {
-  flake.modules.nixos.profile-base =
-    { lib, ... }:
-    {
-      imports = with config.flake.modules.nixos; [
-        access
-        boot
-        fastfetch
-        networking
-        nix
-        ssh
-        terminal-tools
-        zsh
-      ];
+  den.aspects.profile-base = {
+    includes = with den.aspects; [
+      access
+      boot
+      fastfetch
+      networking
+      nix
+      ssh
+      terminal-tools
+      zsh
+    ];
 
-      time.timeZone = lib.mkDefault "Europe/Belgrade";
+    nixos =
+      { lib, ... }:
+      {
+        time.timeZone = lib.mkDefault "Europe/Belgrade";
 
-      services = {
-        speechd.enable = false;
-        xserver.xkb.layout = lib.mkDefault "us";
+        services = {
+          speechd.enable = false;
+          xserver.xkb.layout = lib.mkDefault "us";
+        };
       };
-    };
+  };
 }

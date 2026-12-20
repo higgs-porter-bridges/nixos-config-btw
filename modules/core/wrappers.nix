@@ -1,7 +1,7 @@
 { inputs, ... }:
 
 {
-  flake.modules.nixos.core-wrappers =
+  den.aspects.wrappers.nixos =
     {
       config,
       lib,

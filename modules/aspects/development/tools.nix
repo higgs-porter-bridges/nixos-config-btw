@@ -1,9 +1,11 @@
 {
-  flake.modules.nixos.development-tools = { pkgs, ... }: {
-    environment.systemPackages = with pkgs; [
-      devenv
-      pkgconf
-      python3
-    ];
-  };
+  den.aspects.development-tools.nixos =
+    { pkgs, ... }:
+    {
+      environment.systemPackages = with pkgs; [
+        devenv
+        pkgconf
+        python3
+      ];
+    };
 }

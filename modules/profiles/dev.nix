@@ -1,12 +1,10 @@
-{ config, ... }:
+{ den, ... }:
 
 {
-  flake.modules.nixos.profile-dev = {
-    imports = with config.flake.modules.nixos; [
-      ai
-      development-tools
-      git
-      neovim
-    ];
-  };
+  den.aspects.profile-dev.includes = with den.aspects; [
+    ai
+    development-tools
+    git
+    neovim
+  ];
 }

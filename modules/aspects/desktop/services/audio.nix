@@ -1,13 +1,15 @@
 {
-  flake.modules.nixos.audio = { pkgs, ... }: {
-    services.pipewire = {
-      enable = true;
-      pulse.enable = true;
-      wireplumber.enable = true;
-    };
+  den.aspects.audio.nixos =
+    { pkgs, ... }:
+    {
+      services.pipewire = {
+        enable = true;
+        pulse.enable = true;
+        wireplumber.enable = true;
+      };
 
-    environment.systemPackages = [
-      pkgs.pavucontrol
-    ];
-  };
+      environment.systemPackages = [
+        pkgs.pavucontrol
+      ];
+    };
 }
