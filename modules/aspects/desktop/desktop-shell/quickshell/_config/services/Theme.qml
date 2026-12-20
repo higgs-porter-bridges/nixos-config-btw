@@ -55,6 +55,9 @@ Singleton {
 
     readonly property color glassBackground: Qt.alpha(background, glassAlpha)
     readonly property color glassSurface: Qt.alpha(surface, glassElevatedAlpha)
+    readonly property color glassCapsule: Qt.alpha(surface, 0.46)
+    readonly property color glassCapsuleBorder: Qt.alpha(fg0, 0.07)
+    readonly property color glassRim: Qt.alpha(fg0, 0.09)
     readonly property color glassHover: Qt.alpha(surface, glassHoverAlpha)
     readonly property color glassActive: Qt.alpha(hover, 0.82)
     readonly property color glassBorder: Qt.alpha(border, borderAlpha)
@@ -64,10 +67,14 @@ Singleton {
     // Typography
     readonly property string fontSans: "Noto Sans"
     readonly property string fontMono: "0xProto Nerd Font"
-    readonly property string fontIcon: "0xProto Nerd Font"
+    readonly property string fontIcon: "0xProto Nerd Font Propo"
+    readonly property string fontSymbol: "Material Symbols Rounded"
 
     // Layout & Radii
-    readonly property int barWidth: 36
+    readonly property int barWidth: 38
+    readonly property int barMargin: 10
+    readonly property int barRadius: 10
+    readonly property int barOuterWidth: barWidth
     readonly property int radiusSm: 8
     readonly property int radiusMd: 12
     readonly property int radiusLg: 16

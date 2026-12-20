@@ -11,6 +11,7 @@ Singleton {
     property string displayModel: ""
 
     readonly property real fraction: Math.max(0, Math.min(1, level / 100))
+    readonly property string symbol: level < 34 ? "brightness_low" : level < 67 ? "brightness_medium" : "brightness_high"
     readonly property string glyph: level < 34 ? "󰃞" : level < 67 ? "󰃟" : "󰃠"
 
     signal osdTriggered(string kind, real fraction, bool isMuted, string glyph, string label)
@@ -28,7 +29,7 @@ Singleton {
         _pendingLevel = clamped
         applyDebounce.restart()
         if (showOsd) {
-            osdTriggered("brightness", clamped / 100, false, glyph, clamped + "%")
+            osdTriggered("brightness", clamped / 100, false, symbol, clamped + "%")
         }
     }
 

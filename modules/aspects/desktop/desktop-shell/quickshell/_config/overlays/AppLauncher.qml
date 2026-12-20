@@ -13,7 +13,13 @@ PanelWindow {
     property bool open: false
     property bool browseAll: false
     property var frecency: ({})
+    property var brokenIcons: ({})
     property string expandedAppId: ""
+
+    function markBrokenIcon(iconName) {
+        if (!iconName || brokenIcons[iconName]) return
+        brokenIcons = Object.assign({}, brokenIcons, { [iconName]: true })
+    }
 
     readonly property string rawQuery: search.text.trim()
     readonly property string query: rawQuery.toLowerCase()
@@ -398,9 +404,17 @@ PanelWindow {
                                 visible: !result.isCalc
                                 sourceSize: Qt.size(32, 32)
                                 readonly property string appIcon: result.app?.icon ?? ""
-                                source: !appIcon ? ""
-                                    : appIcon.startsWith("/") ? "file://" + appIcon
-                                    : Quickshell.iconPath(appIcon, true)
+                                source: {
+                                    if (!appIcon || launcher.brokenIcons[appIcon]) return ""
+                                    return appIcon.startsWith("/")
+                                        ? "file://" + appIcon
+                                        : Quickshell.iconPath(appIcon, true)
+                                }
+                                onStatusChanged: {
+                                    if (status === Image.Error && appIcon) {
+                                        launcher.markBrokenIcon(appIcon)
+                                    }
+                                }
                                 fillMode: Image.PreserveAspectFit
                             }
 

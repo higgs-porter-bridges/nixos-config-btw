@@ -6,8 +6,10 @@ AbstractButton {
     id: button
 
     property string label: ""
+    property string symbol: ""
+    property bool symbolFilled: false
     property string glyph: ""
-    property string accessibleName: label || glyph
+    property string accessibleName: label || symbol || glyph
     property bool compact: false
     property bool frosted: false
     property bool active: false
@@ -81,10 +83,22 @@ AbstractButton {
         Row {
             id: contentRow
             anchors.centerIn: parent
-            spacing: button.glyph.length > 0 && button.label.length > 0 ? 6 : 0
+            spacing: (button.symbol.length > 0 || button.glyph.length > 0) && button.label.length > 0 ? 6 : 0
+
+            SymbolIcon {
+                visible: button.symbol.length > 0
+                anchors.verticalCenter: parent.verticalCenter
+                name: button.symbol
+                size: 15
+                filled: button.symbolFilled
+                color: button.danger ? Theme.danger
+                     : button.active ? Theme.accent
+                     : button.compact ? Theme.fg1
+                     : Theme.foreground
+            }
 
             BarText {
-                visible: button.glyph.length > 0
+                visible: button.symbol.length === 0 && button.glyph.length > 0
                 anchors.verticalCenter: parent.verticalCenter
                 font.family: Theme.fontIcon
                 font.pixelSize: 13

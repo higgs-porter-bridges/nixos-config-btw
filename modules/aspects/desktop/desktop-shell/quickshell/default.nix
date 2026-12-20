@@ -62,7 +62,11 @@
       };
     in
     {
-      environment.systemPackages = [ shell ];
+      environment.systemPackages = [
+        shell
+        pkgs.cava
+      ];
+      fonts.packages = [ pkgs.material-symbols ];
 
       security.pam.services.quickshell = { };
       security.polkit.enable = true;

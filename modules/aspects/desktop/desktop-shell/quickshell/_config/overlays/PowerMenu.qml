@@ -16,10 +16,10 @@ PanelWindow {
     signal lockRequested()
 
     readonly property var actions: [
-        { id: "lock", label: "Lock", glyph: "󰌾", key: "L", danger: false, confirm: false },
-        { id: "suspend", label: "Suspend", glyph: "󰤄", key: "S", danger: false, confirm: false },
-        { id: "reboot", label: "Reboot", glyph: "󰜉", key: "R", danger: true, confirm: true },
-        { id: "poweroff", label: "Power Off", glyph: "󰐥", key: "P", danger: true, confirm: true }
+        { id: "lock", label: "Lock", symbol: "lock", key: "L", danger: false, confirm: false },
+        { id: "suspend", label: "Suspend", symbol: "bedtime", key: "S", danger: false, confirm: false },
+        { id: "reboot", label: "Reboot", symbol: "restart_alt", key: "R", danger: true, confirm: true },
+        { id: "poweroff", label: "Power Off", symbol: "power_settings_new", key: "P", danger: true, confirm: true }
     ]
 
     property real animProgress: open ? 1 : 0
@@ -215,21 +215,16 @@ PanelWindow {
                                     anchors.centerIn: parent
                                     spacing: 8
 
-                                    BarText {
+                                    SymbolIcon {
                                         anchors.horizontalCenter: parent.horizontalCenter
-                                        font.family: Theme.fontIcon
-                                        font.pixelSize: 24
-                                        font.weight: Font.Normal
+                                        size: 26
+                                        filled: tile.selected || tileHover.hovered || tile.confirming
                                         color: tile.confirming || (tile.modelData.danger && (tile.selected || tileHover.hovered))
                                             ? Theme.danger
                                             : (tile.selected || tileHover.hovered)
                                                 ? Theme.accent
                                                 : Theme.foreground
-                                        text: tile.modelData.glyph
-
-                                        Behavior on color {
-                                            ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }
-                                        }
+                                        name: tile.modelData.symbol
                                     }
 
                                     BarText {

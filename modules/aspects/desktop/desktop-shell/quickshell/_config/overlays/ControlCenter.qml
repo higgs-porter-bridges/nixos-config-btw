@@ -82,10 +82,10 @@ PanelWindow {
 
     Item {
         id: container
-        x: Theme.barWidth + 14
+        x: Theme.barOuterWidth + Theme.barMargin
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 16
-        width: Math.min(344, Math.max(280, panel.width - Theme.barWidth - 28))
+        anchors.bottomMargin: Theme.barMargin
+        width: Math.min(344, Math.max(280, panel.width - Theme.barOuterWidth - Theme.barMargin * 2))
         height: sheet.height
         opacity: panel.animProgress
 
@@ -155,13 +155,12 @@ PanelWindow {
                                 radius: 16
                                 color: netTile.active ? Qt.alpha(Theme.accent, 0.24) : Qt.alpha(Theme.fg0, 0.08)
 
-                                BarText {
+                                SymbolIcon {
                                     anchors.centerIn: parent
-                                    font.family: Theme.fontIcon
-                                    font.pixelSize: 15
-                                    font.weight: Font.Normal
+                                    size: 17
+                                    filled: netTile.active
                                     color: netTile.active ? Theme.accent : Theme.muted
-                                    text: panel.isWireless ? "" : panel.netDevice ? "󰈀" : "󰖪"
+                                    name: panel.isWireless ? "wifi" : panel.netDevice ? "lan" : "wifi_off"
                                 }
                             }
 
@@ -218,13 +217,12 @@ PanelWindow {
                                 radius: 16
                                 color: dndTile.active ? Qt.alpha(Theme.magenta, 0.25) : Qt.alpha(Theme.fg0, 0.08)
 
-                                BarText {
+                                SymbolIcon {
                                     anchors.centerIn: parent
-                                    font.family: Theme.fontIcon
-                                    font.pixelSize: 15
-                                    font.weight: Font.Normal
+                                    size: 17
+                                    filled: dndTile.active
                                     color: dndTile.active ? Theme.magenta : Theme.secondary
-                                    text: Notifications.dnd ? "󰂛" : "󰂚"
+                                    name: Notifications.dnd ? "notifications_off" : "notifications"
                                 }
                             }
 
@@ -272,7 +270,8 @@ PanelWindow {
                             GlassButton {
                                 compact: true
                                 pillHeight: 24
-                                glyph: Audio.volumeGlyph
+                                symbol: Audio.volumeSymbol
+                                symbolFilled: !Audio.muted && Audio.sinkReady
                                 active: !Audio.muted && Audio.sinkReady
                                 accessibleName: "Toggle output mute"
                                 onActivated: Audio.toggleMute()
@@ -297,7 +296,7 @@ PanelWindow {
                                 visible: Audio.sinks.length > 1
                                 compact: true
                                 pillHeight: 22
-                                glyph: panel.sinksExpanded ? "" : ""
+                                symbol: panel.sinksExpanded ? "keyboard_arrow_up" : "keyboard_arrow_down"
                                 accessibleName: "Switch audio output"
                                 onActivated: panel.sinksExpanded = !panel.sinksExpanded
                             }
@@ -340,11 +339,10 @@ PanelWindow {
                                     RowLayout {
                                         anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
                                         spacing: 8
-                                        BarText {
-                                            font.family: Theme.fontIcon
-                                            font.pixelSize: 11
+                                        SymbolIcon {
+                                            size: 14
                                             color: sinkRow.isCurrent ? Theme.accent : "transparent"
-                                            text: ""
+                                            name: "check"
                                         }
                                         BarText {
                                             Layout.fillWidth: true
@@ -383,7 +381,8 @@ PanelWindow {
                             GlassButton {
                                 compact: true
                                 pillHeight: 24
-                                glyph: Audio.micGlyph
+                                symbol: Audio.micSymbol
+                                symbolFilled: !Audio.micMuted && Audio.sourceReady
                                 active: !Audio.micMuted && Audio.sourceReady
                                 accessibleName: "Toggle microphone mute"
                                 onActivated: Audio.toggleMicMute()
@@ -408,7 +407,7 @@ PanelWindow {
                                 visible: Audio.sources.length > 1
                                 compact: true
                                 pillHeight: 22
-                                glyph: panel.sourcesExpanded ? "" : ""
+                                symbol: panel.sourcesExpanded ? "keyboard_arrow_up" : "keyboard_arrow_down"
                                 accessibleName: "Switch microphone input"
                                 onActivated: panel.sourcesExpanded = !panel.sourcesExpanded
                             }
@@ -451,11 +450,10 @@ PanelWindow {
                                     RowLayout {
                                         anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
                                         spacing: 8
-                                        BarText {
-                                            font.family: Theme.fontIcon
-                                            font.pixelSize: 11
+                                        SymbolIcon {
+                                            size: 14
                                             color: srcRow.isCurrent ? Theme.accent : "transparent"
-                                            text: ""
+                                            name: "check"
                                         }
                                         BarText {
                                             Layout.fillWidth: true
@@ -499,15 +497,12 @@ PanelWindow {
                                 border.width: 1
                                 border.color: Qt.alpha(Theme.accent, 0.45)
 
-                                BarText {
+                                SymbolIcon {
                                     anchors.centerIn: parent
-                                    font.family: Theme.fontIcon
-                                    font.pixelSize: 13
-                                    font.weight: Font.Normal
-                                    horizontalAlignment: Text.AlignHCenter
-                                    elide: Text.ElideNone
+                                    size: 15
+                                    filled: true
                                     color: Theme.accent
-                                    text: Brightness.glyph
+                                    name: Brightness.symbol
                                 }
                             }
 
@@ -570,14 +565,13 @@ PanelWindow {
                                     source: Media.artUrl
                                 }
 
-                                BarText {
+                                SymbolIcon {
                                     anchors.centerIn: parent
                                     visible: albumArt.status !== Image.Ready
-                                    font.family: Theme.fontIcon
-                                    font.pixelSize: 18
-                                    font.weight: Font.Normal
+                                    size: 20
+                                    filled: true
                                     color: Theme.accent
-                                    text: "󰎈"
+                                    name: "music_note"
                                 }
                             }
 
@@ -608,7 +602,8 @@ PanelWindow {
                                     compact: true
                                     pillHeight: 26
                                     enabled: Media.canPrev
-                                    glyph: "󰒮"
+                                    symbol: "skip_previous"
+                                    symbolFilled: true
                                     accessibleName: "Previous track"
                                     onActivated: Media.previous()
                                 }
@@ -617,7 +612,8 @@ PanelWindow {
                                     pillHeight: 26
                                     active: Media.isPlaying
                                     enabled: Media.canToggle
-                                    glyph: Media.isPlaying ? "󰏤" : "󰐊"
+                                    symbol: Media.isPlaying ? "pause" : "play_arrow"
+                                    symbolFilled: true
                                     accessibleName: Media.isPlaying ? "Pause" : "Play"
                                     onActivated: Media.togglePlaying()
                                 }
@@ -625,7 +621,8 @@ PanelWindow {
                                     compact: true
                                     pillHeight: 26
                                     enabled: Media.canNext
-                                    glyph: "󰒭"
+                                    symbol: "skip_next"
+                                    symbolFilled: true
                                     accessibleName: "Next track"
                                     onActivated: Media.next()
                                 }
@@ -677,7 +674,7 @@ PanelWindow {
                     GlassButton {
                         compact: true
                         pillHeight: 26
-                        glyph: "󰌾"
+                        symbol: "lock"
                         accessibleName: "Lock session"
                         onActivated: {
                             panel.close()
@@ -689,7 +686,7 @@ PanelWindow {
                         compact: true
                         pillHeight: 26
                         danger: true
-                        glyph: "󰐥"
+                        symbol: "power_settings_new"
                         accessibleName: "Open power menu"
                         onActivated: {
                             panel.close()

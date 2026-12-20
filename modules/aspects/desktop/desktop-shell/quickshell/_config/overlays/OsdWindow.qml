@@ -13,7 +13,7 @@ PanelWindow {
     property string kind: "volume"
     property real fraction: 0
     property bool isMuted: false
-    property string glyph: "󰕾"
+    property string glyph: "volume_up"
     property string label: ""
 
     property real animProgress: open ? 1 : 0
@@ -91,12 +91,11 @@ PanelWindow {
                 anchors { fill: parent; leftMargin: 16; rightMargin: 16 }
                 spacing: 12
 
-                BarText {
-                    font.family: Theme.fontIcon
-                    font.pixelSize: 17
-                    font.weight: Font.Normal
+                SymbolIcon {
+                    name: osd.glyph
+                    size: 19
+                    filled: !osd.isMuted
                     color: osd.isMuted ? Theme.muted : Theme.accent
-                    text: osd.glyph
                 }
 
                 GlassSlider {

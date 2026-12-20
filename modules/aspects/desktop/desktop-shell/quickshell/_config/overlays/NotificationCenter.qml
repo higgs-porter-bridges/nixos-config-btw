@@ -82,10 +82,10 @@ PanelWindow {
 
     Item {
         id: container
-        x: Theme.barWidth + 14
+        x: Theme.barOuterWidth + Theme.barMargin
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 16
-        width: Math.min(368, Math.max(290, center.width - Theme.barWidth - 28))
+        anchors.bottomMargin: Theme.barMargin
+        width: Math.min(368, Math.max(290, center.width - Theme.barOuterWidth - Theme.barMargin * 2))
         height: sheet.height
         opacity: center.animProgress
 
@@ -145,7 +145,8 @@ PanelWindow {
                 GlassButton {
                     pillHeight: 24
                     active: Notifications.dnd
-                    glyph: Notifications.dnd ? "󰂛" : "󰂚"
+                    symbol: Notifications.dnd ? "notifications_off" : "notifications"
+                    symbolFilled: Notifications.dnd
                     label: "DND"
                     accessibleName: Notifications.dnd ? "Disable Do Not Disturb" : "Enable Do Not Disturb"
                     onActivated: Notifications.toggleDnd()
@@ -178,13 +179,11 @@ PanelWindow {
                 Column {
                     anchors.centerIn: parent
                     spacing: 6
-                    BarText {
+                    SymbolIcon {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        font.family: Theme.fontIcon
-                        font.pixelSize: 20
-                        font.weight: Font.Normal
+                        size: 24
                         color: Theme.muted
-                        text: Notifications.dnd ? "󰂛" : "󰂜"
+                        name: Notifications.dnd ? "notifications_off" : "notifications"
                     }
                     BarText {
                         anchors.horizontalCenter: parent.horizontalCenter

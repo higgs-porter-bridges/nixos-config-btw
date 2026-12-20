@@ -18,10 +18,24 @@ Singleton {
     readonly property real volume: sinkReady ? Math.max(0, sink.audio.volume) : 0
     readonly property int volumePercent: Math.round(volume * 100)
     readonly property bool muted: sinkReady ? sink.audio.muted : true
+    readonly property bool playbackActive: sinkReady && !muted && sinkLinks.linkGroups.some(lg =>
+        lg && lg.source && lg.source.isStream && lg.state === PwLinkState.Active
+    )
 
     readonly property real micVolume: sourceReady ? Math.max(0, source.audio.volume) : 0
     readonly property int micVolumePercent: Math.round(micVolume * 100)
     readonly property bool micMuted: sourceReady ? source.audio.muted : true
+    readonly property bool micInUse: sourceReady && sourceLinks.linkGroups.some(lg =>
+        lg && lg.target && lg.target.isStream && lg.state === PwLinkState.Active
+    )
+
+    readonly property string volumeSymbol: {
+        if (!sinkReady || muted) return "volume_off"
+        if (volume <= 0.005) return "volume_mute"
+        if (volume < 0.50) return "volume_down"
+        return "volume_up"
+    }
+    readonly property string micSymbol: (!sourceReady || micMuted) ? "mic_off" : "mic"
 
     readonly property string volumeGlyph: {
         if (!sinkReady || muted || volume <= 0.005) return "󰝟"
@@ -52,6 +66,16 @@ Singleton {
             audio._lastSourceMuted = audio.micMuted
             audio._readyForOsd = true
         }
+    }
+
+    PwNodeLinkTracker {
+        id: sinkLinks
+        node: audio.sink
+    }
+
+    PwNodeLinkTracker {
+        id: sourceLinks
+        node: audio.source
     }
 
     PwObjectTracker {
@@ -114,12 +138,12 @@ Singleton {
 
     function emitVolumeOsd() {
         if (!sinkReady) return
-        osdTriggered("volume", Math.min(1, volume), muted, volumeGlyph, muted ? "Muted" : volumePercent + "%")
+        osdTriggered("volume", Math.min(1, volume), muted, volumeSymbol, muted ? "Muted" : volumePercent + "%")
     }
 
     function emitMicOsd() {
         if (!sourceReady) return
-        osdTriggered("mic", micMuted ? 0 : Math.min(1, micVolume), micMuted, micGlyph, micMuted ? "Mic muted" : "Mic live")
+        osdTriggered("mic", micMuted ? 0 : Math.min(1, micVolume), micMuted, micSymbol, micMuted ? "Mic muted" : "Mic live")
     }
 
     onSinkChanged: {
