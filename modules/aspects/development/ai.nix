@@ -95,6 +95,8 @@
         ];
       };
 
+      local.wrappers.auto-follow.flags."--ignore" = [ "llm-agents" ];
+
       environment.systemPackages = [
         agents.antigravity-cli
         agents.antigravity-hub

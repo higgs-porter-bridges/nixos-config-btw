@@ -1,12 +1,29 @@
 { inputs, ... }:
 
 {
-  flake-file.inputs.determinate = {
-    url = "https://flakehub.com/f/DeterminateSystems/determinate/3";
+  flake-file.inputs = {
+    determinate = {
+      url = "https://flakehub.com/f/DeterminateSystems/determinate/3";
+    };
+
+    nix-auto-follow = {
+      url = "github:fzakaria/nix-auto-follow";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   flake.modules.nixos.nix =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
+    let
+      autoFollow =
+        (inputs.wrappers.lib.wrapModule {
+          inherit pkgs;
+          imports = [
+            (config.local.wrappers.auto-follow or { })
+          ];
+          package = inputs.nix-auto-follow.packages.${pkgs.stdenv.hostPlatform.system}.default;
+        }).wrapper;
+    in
     {
       imports = [
         inputs.determinate.nixosModules.default
@@ -42,7 +59,10 @@
         };
       };
 
+      local.wrappers.auto-follow.flags."--ignore" = [ "determinate" ];
+
       environment.systemPackages = [
+        autoFollow
         pkgs.nh
       ];
     };
