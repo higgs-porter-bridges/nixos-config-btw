@@ -1,6 +1,6 @@
 # Loki
 
-Pure NixOS flake configuration built around `flake-parts`, `import-tree`, `flake-file`, and [`wrappers`](https://github.com/lassulus/wrappers) — no Home Manager.
+Pure NixOS flake configuration built around [`den`](https://github.com/denful/den), `flake-parts`, `import-tree`, `flake-file`, [`hjem`](https://github.com/feel-co/hjem), and [`wrappers`](https://github.com/lassulus/wrappers) — no Home Manager.
 
 ## Stack
 
@@ -36,8 +36,9 @@ See [modules/packages/neovf/README.md](modules/packages/neovf/README.md) and [mo
 ├── flake.nix                  # Generated via `nix run .#write-flake` (do not hand-edit)
 ├── modules/
 │   ├── inputs.nix             # Core framework flake inputs
-│   ├── core/                  # Shared abstractions (mkHost, user, theme, wrapper merging)
-│   ├── aspects/               # Composable NixOS feature & hardware modules
+│   ├── core/                  # Shared Den defaults, schema/batteries, theme, and wrapper merging
+│   ├── users/                 # User aspects (jx: primary-user, XDG user-dirs, session env)
+│   ├── aspects/               # Composable Den aspects (nixos / user / hjem classes)
 │   │   ├── apps/              # Desktop apps & gaming
 │   │   ├── desktop/           # Niri, Quickshell, fonts, audio, Hex, Ly
 │   │   ├── development/       # Neovim, git, AI & dev tooling
@@ -45,7 +46,7 @@ See [modules/packages/neovf/README.md](modules/packages/neovf/README.md) and [mo
 │   │   ├── system/            # Boot, networking, Nix/auto-follow, access
 │   │   └── terminal/          # Ghostty, Zsh, SSH, CLI tools
 │   ├── profiles/              # Role bundles (base, desktop, dev, gaming)
-│   ├── hosts/                 # Host definitions (loki)
+│   ├── hosts/                 # Host entities & hardware wiring (loki)
 │   └── packages/              # Standalone package sources (neovf, quickshell, carbonfox palette)
 └── templates/                 # Archived/retired modules kept for reference
 ```
