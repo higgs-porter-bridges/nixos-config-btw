@@ -3,6 +3,7 @@
     self.submodules = true;
 
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    den.url = "github:denful/den";
     flake-file.url = "github:denful/flake-file";
     import-tree.url = "github:denful/import-tree";
 
