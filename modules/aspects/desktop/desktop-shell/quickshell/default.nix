@@ -1,5 +1,33 @@
-{ inputs, ... }:
 {
+  inputs,
+  config,
+  lib,
+  ...
+}:
+let
+  flakeConfig = config;
+  defaultColors = import ../../../../packages/carbonfox.nix;
+  mkQuickshell =
+    {
+      pkgs,
+      colors ? defaultColors,
+    }:
+    import ../../../../packages/quickshell {
+      inherit
+        pkgs
+        lib
+        inputs
+        colors
+        ;
+    };
+in
+{
+  perSystem =
+    { pkgs, ... }:
+    {
+      packages.quickshell = mkQuickshell { inherit pkgs; };
+    };
+
   flake.modules.nixos.quickshell =
     {
       config,
@@ -9,35 +37,14 @@
       ...
     }:
     let
-      colors = pkgs.writeTextDir "services/Colors.qml" (
-        ''
-          pragma Singleton
-          import QtQuick
-          import Quickshell
-
-          Singleton {
-        ''
-        + lib.concatMapAttrsStringSep "\n" (
-          name: color: "    readonly property color ${name}: ${builtins.toJSON color}"
-        ) theme.colors
-        + "\n}\n"
-      );
-      barConfig = pkgs.runCommand "quickshell-config" { } ''
-        cp -r ${./_config} $out
-        chmod -R u+w $out
-        cp ${colors}/services/Colors.qml $out/services/Colors.qml
-        for frag in "$out"/shaders/*.frag; do
-          [ -e "$frag" ] || continue
-          ${lib.getExe' pkgs.qt6.qtshadertools "qsb"} --qt6 "$frag" -o "$frag.qsb"
-        done
-      '';
-      shell = inputs.wrappers.lib.wrapPackage {
-        inherit pkgs;
-        package = pkgs.quickshell;
-        binName = "quickshell";
-        aliases = [ "qs" ];
-        flags."--path" = toString barConfig;
-      };
+      shell =
+        if theme.colors == defaultColors then
+          flakeConfig.flake.packages.${pkgs.stdenv.hostPlatform.system}.quickshell
+        else
+          mkQuickshell {
+            inherit pkgs;
+            colors = theme.colors;
+          };
       qs = "${shell}/bin/qs";
       mkHexDictationCmd =
         action:
@@ -62,13 +69,8 @@
       };
     in
     {
-      environment.systemPackages = [
-        shell
-        pkgs.cava
-      ];
-      fonts.packages = [ pkgs.material-symbols ];
+      environment.systemPackages = [ shell ];
 
-      security.pam.services.quickshell = { };
       security.polkit.enable = true;
       services.upower.enable = true;
 
@@ -97,10 +99,6 @@
               "Mod+X" = mkIpcBind "Open power menu" [
                 "power"
                 "toggle"
-              ];
-              "Mod+Alt+L" = mkIpcBind "Lock session" [
-                "lock"
-                "lock"
               ];
             }
             // lib.optionalAttrs config.hardware.i2c.enable {

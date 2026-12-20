@@ -13,11 +13,9 @@ PanelWindow {
     property int selectedIndex: 0
     property string pendingActionId: ""
 
-    signal lockRequested()
     signal suspendRequested()
 
     readonly property var actions: [
-        { id: "lock", label: "Lock", symbol: "lock", key: "L", danger: false, confirm: false },
         { id: "suspend", label: "Suspend", symbol: "bedtime", key: "S", danger: false, confirm: false },
         { id: "reboot", label: "Reboot", symbol: "restart_alt", key: "R", danger: true, confirm: true },
         { id: "poweroff", label: "Power Off", symbol: "power_settings_new", key: "P", danger: true, confirm: true }
@@ -44,9 +42,7 @@ PanelWindow {
             return
         }
         close()
-        if (action.id === "lock") {
-            lockRequested()
-        } else if (action.id === "suspend") {
+        if (action.id === "suspend") {
             suspendRequested()
         } else if (action.id === "reboot") {
             Quickshell.execDetached(["systemctl", "reboot"])
@@ -109,19 +105,18 @@ PanelWindow {
                 power.pendingActionId = ""
                 power.selectedIndex = (power.selectedIndex - 1 + power.actions.length) % power.actions.length
                 event.accepted = true
-            } else if (event.key === Qt.Key_L && (event.modifiers & Qt.ControlModifier)) {
-                event.accepted = false
-            } else if (event.key === Qt.Key_L) {
-                power.triggerAction(power.actions[0])
+            } else if (event.key === Qt.Key_L && !(event.modifiers & Qt.ControlModifier)) {
+                power.pendingActionId = ""
+                power.selectedIndex = (power.selectedIndex + 1) % power.actions.length
                 event.accepted = true
             } else if (event.key === Qt.Key_S) {
-                power.triggerAction(power.actions[1])
+                power.triggerAction(power.actions[0])
                 event.accepted = true
             } else if (event.key === Qt.Key_R) {
-                power.triggerAction(power.actions[2])
+                power.triggerAction(power.actions[1])
                 event.accepted = true
             } else if (event.key === Qt.Key_P) {
-                power.triggerAction(power.actions[3])
+                power.triggerAction(power.actions[2])
                 event.accepted = true
             }
         }
@@ -250,7 +245,7 @@ PanelWindow {
                         text: {
                             if (power.pendingActionId === "reboot") return "Press Enter or click Reboot again to confirm · Esc to cancel"
                             if (power.pendingActionId === "poweroff") return "Press Enter or click Power Off again to confirm · Esc to cancel"
-                            return "Use arrows or L / S / R / P · Esc to close"
+                            return "Use arrows or S / R / P · Esc to close"
                         }
                     }
                 }

@@ -13,7 +13,6 @@ PanelWindow {
 
     property bool open: false
 
-    signal lockRequested()
     signal powerMenuRequested()
 
     function openOn(output) {
@@ -537,7 +536,7 @@ PanelWindow {
                     }
                 }
 
-                // Minimal footer: date + lock & power shortcuts
+                // Minimal footer: date + power shortcut
                 RowLayout {
                     Layout.fillWidth: true
                     Layout.topMargin: 2
@@ -550,17 +549,6 @@ PanelWindow {
                         font.weight: Font.Medium
                         color: Theme.secondary
                         text: Clock.fullDate
-                    }
-
-                    GlassButton {
-                        compact: true
-                        pillHeight: 26
-                        symbol: "lock"
-                        accessibleName: "Lock session"
-                        onActivated: {
-                            panel.close()
-                            panel.lockRequested()
-                        }
                     }
 
                     GlassButton {

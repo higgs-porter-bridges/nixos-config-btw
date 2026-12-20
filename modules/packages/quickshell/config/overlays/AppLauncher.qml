@@ -96,6 +96,7 @@ PanelWindow {
     }
 
     readonly property string accentHex: colorHex(Theme.accent)
+    readonly property string terminalBin: Quickshell.env("TERMINAL") || "ghostty"
     readonly property string rawQuery: search.text.trim()
     readonly property bool isShellMode: rawQuery.startsWith(">")
     readonly property string shellCommand: isShellMode ? rawQuery.slice(1).trim() : ""
@@ -255,7 +256,7 @@ PanelWindow {
                     terminal: false,
                     fromHistory: false,
                     title: cmd,
-                    subtitle: "Run shell command · Shift+↵ for Ghostty"
+                    subtitle: "Run shell command · Shift+↵ in " + terminalBin
                 })
                 items.push({
                     kind: "shell",
@@ -263,7 +264,7 @@ PanelWindow {
                     terminal: true,
                     fromHistory: false,
                     title: cmd,
-                    subtitle: "Run in Ghostty terminal"
+                    subtitle: "Run in " + terminalBin + " terminal"
                 })
             }
 
@@ -277,7 +278,7 @@ PanelWindow {
                     terminal: false,
                     fromHistory: true,
                     title: hist,
-                    subtitle: "Recent command · Shift+↵ for Ghostty"
+                    subtitle: "Recent command · Shift+↵ in " + terminalBin
                 })
             }
             return items
@@ -328,7 +329,7 @@ PanelWindow {
         close()
         if (inTerminal) {
             Quickshell.execDetached({
-                command: ["ghostty", "-e", "sh", "-lc", cmd]
+                command: [terminalBin, "-e", "sh", "-lc", cmd]
             })
         } else {
             Quickshell.execDetached({
@@ -357,7 +358,7 @@ PanelWindow {
         recordLaunch(app.id)
         close()
         if (app.runInTerminal) {
-            const spec = { command: ["ghostty", "-e", ...app.command] }
+            const spec = { command: [terminalBin, "-e", ...app.command] }
             if (app.workingDirectory) spec.workingDirectory = app.workingDirectory
             Quickshell.execDetached(spec)
         } else {
@@ -951,7 +952,7 @@ PanelWindow {
                 font.weight: Font.Normal
                 color: Theme.secondary
                 text: launcher.isShellMode
-                    ? "Type a command to run · Shift+↵ for Ghostty"
+                    ? ("Type a command to run · Shift+↵ in " + launcher.terminalBin)
                     : "No matching applications"
             }
 
@@ -1005,7 +1006,7 @@ PanelWindow {
                         const cur = launcher.currentMatch
                         if (launcher.expandedAppId.length > 0) return "←→ Action · ↵ Run · Esc Back"
                         if (!cur) return "Esc Close"
-                        if (cur.kind === "shell") return "↵ Run · Shift+↵ Ghostty · Esc Close"
+                        if (cur.kind === "shell") return "↵ Run · Shift+↵ Terminal · Esc Close"
                         if (cur.kind === "calc") return "↵ Copy · Tab Chain · Esc Close"
                         if (cur.app?.actions && cur.app.actions.length > 0) return "↵ Open · Ctrl+↵ Actions · Esc Close"
                         return "↵ Open · ↑↓ Navigate · Esc Close"

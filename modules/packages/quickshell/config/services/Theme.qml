@@ -64,11 +64,19 @@ Singleton {
     readonly property color glassSubtleBorder: Qt.alpha(border, subtleBorderAlpha)
     readonly property color shadowColor: Qt.alpha(bg0, shadowAlpha)
 
+    // Bundled variable icon font so standalone `nix run` never falls back to raw ligature text
+    FontLoader {
+        id: symbolFont
+        source: Qt.resolvedUrl("../fonts/MaterialSymbolsRounded.ttf")
+    }
+
     // Typography
     readonly property string fontSans: "Noto Sans"
     readonly property string fontMono: "0xProto Nerd Font"
     readonly property string fontIcon: "0xProto Nerd Font Propo"
-    readonly property string fontSymbol: "Material Symbols Rounded"
+    readonly property string fontSymbol: symbolFont.status === FontLoader.Ready
+        ? symbolFont.name
+        : "Material Symbols Rounded"
 
     // Layout & Radii
     readonly property int barWidth: 38

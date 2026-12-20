@@ -87,14 +87,9 @@ ShellRoot {
         if (item) item.openOn(targetScreen(output))
     }
 
-    function lockSession() {
-        closeOverlays("")
-        lockScreen.lock()
-    }
-
     function suspendSession() {
         closeOverlays("")
-        lockScreen.lockAndSuspend()
+        Quickshell.execDetached(["systemctl", "suspend"])
     }
 
     // Lazily preloaded overlays (async in frame gaps; instant on first access)
@@ -120,7 +115,6 @@ ShellRoot {
         id: controlCenterLoader
         loading: true
         ControlCenter {
-            onLockRequested: shell.lockSession()
             onPowerMenuRequested: shell.togglePowerMenu(Niri.screenForFocusedOutput())
         }
     }
@@ -129,14 +123,12 @@ ShellRoot {
         id: powerMenuLoader
         loading: true
         PowerMenu {
-            onLockRequested: shell.lockSession()
             onSuspendRequested: shell.suspendSession()
         }
     }
 
     OsdWindow { id: osd }
     DictationGlow { id: dictationGlow }
-    LockScreen { id: lockScreen }
     PolkitDialog { id: polkit }
 
     // IPC endpoints for Niri keybinds & scripts
@@ -165,11 +157,6 @@ ShellRoot {
     IpcHandler {
         target: "power"
         function toggle(): void { shell.togglePowerMenu(null) }
-    }
-
-    IpcHandler {
-        target: "lock"
-        function lock(): void { shell.lockSession() }
     }
 
     IpcHandler {
