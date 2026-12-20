@@ -1,15 +1,11 @@
-{ inputs, ... }:
-
 {
   flake.modules.nixos.fastfetch =
-    { pkgs, ... }:
+    { wrap, ... }:
     {
       environment.systemPackages = [
-        (inputs.wrappers.wrapperModules.fastfetch.apply {
-          inherit pkgs;
-
+        (wrap "fastfetch" {
           "config.jsonc".path = "${./config.jsonc}";
-        }).wrapper
+        })
       ];
 
       local.wrappers.zsh.settings.shellAliases.ff = "fastfetch";
