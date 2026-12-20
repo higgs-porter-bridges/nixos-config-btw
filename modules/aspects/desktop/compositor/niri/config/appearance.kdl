@@ -72,7 +72,7 @@ layer-rule {
 }
 
 layer-rule {
-    match namespace="^quickshell-(app-launcher|notifications|notification-center|control-center|osd|power-menu|polkit)$"
+    match namespace="^quickshell-(app-launcher|audio-mixer|notifications|notification-center|control-center|osd|power-menu|polkit)$"
     background-effect {
         xray false
     }

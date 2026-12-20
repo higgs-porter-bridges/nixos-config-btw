@@ -70,6 +70,7 @@
 
       security.pam.services.quickshell = { };
       security.polkit.enable = true;
+      services.upower.enable = true;
 
       local.wrappers.niri.settings = {
         spawn-at-startup = [

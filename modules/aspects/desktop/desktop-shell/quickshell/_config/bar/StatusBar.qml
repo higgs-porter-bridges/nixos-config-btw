@@ -10,10 +10,12 @@ PanelWindow {
 
     required property var modelData
     property bool launcherOpen: false
+    property bool audioMixerOpen: false
     property bool controlCenterOpen: false
     property bool powerMenuOpen: false
 
     signal openLauncher(var output)
+    signal toggleAudioMixer(var output)
     signal toggleNotifications(var output)
     signal toggleControlCenter(var output)
     signal togglePowerMenu(var output)
@@ -42,8 +44,9 @@ PanelWindow {
         }
     }
 
-    readonly property var activeWorkspace: Niri.activeByOutput[screen.name]
-    readonly property bool isFocusedScreen: screen.name === Niri.focusedOutput
+    readonly property string screenName: screen?.name ?? ""
+    readonly property var activeWorkspace: Niri.activeByOutput[screenName]
+    readonly property bool isFocusedScreen: screenName.length > 0 && screenName === Niri.focusedOutput
 
     NotificationToasts {
         screen: bar.screen
@@ -156,19 +159,24 @@ PanelWindow {
 
                     Repeater {
                         id: workspaceRepeater
-                        model: Niri.workspaces.filter(w => w.output === bar.screen.name)
+                        model: Niri.workspaces.filter(w => w.output === bar.screenName)
                         delegate: Item {
                             id: wsItem
                             required property var modelData
                             readonly property bool active: modelData.id === bar.activeWorkspace
                             readonly property bool occupied: !!Niri.occupiedWorkspaces[modelData.id]
                             readonly property bool urgent: !!Niri.urgentWorkspaces[modelData.id]
+                            readonly property string activeTitle: Niri.workspaceActiveTitle(modelData.id)
+                            readonly property string tooltipLabel: {
+                                const base = modelData.name ? modelData.name : ("Workspace " + modelData.idx)
+                                return activeTitle ? (base + " · " + activeTitle) : base
+                            }
 
                             width: workspaceCol.width
                             height: 24
 
                             Accessible.role: Accessible.Button
-                            Accessible.name: "Workspace " + modelData.idx
+                            Accessible.name: tooltipLabel
                             Accessible.checkable: true
                             Accessible.checked: active
                             Accessible.onPressAction: Niri.focusWorkspace(modelData.id)
@@ -176,6 +184,10 @@ PanelWindow {
                             HoverHandler {
                                 id: wsHover
                                 cursorShape: Qt.PointingHandCursor
+                                onHoveredChanged: bar.handleTooltip(wsItem, wsItem.tooltipLabel, hovered)
+                            }
+                            onTooltipLabelChanged: {
+                                if (wsHover.hovered) bar.handleTooltip(wsItem, tooltipLabel, true)
                             }
                             TapHandler {
                                 onTapped: Niri.focusWorkspace(wsItem.modelData.id)
@@ -290,16 +302,22 @@ PanelWindow {
                     fragmentShader: Qt.resolvedUrl("../shaders/audio_wave.frag.qsb")
                 }
 
+                readonly property string tooltipLabel: (Media.title || "Playing") + (Media.artist ? " — " + Media.artist : "")
+
                 HoverHandler {
                     id: waveHover
                     cursorShape: Media.hasPlayer ? Qt.PointingHandCursor : Qt.ArrowCursor
                     onHoveredChanged: {
                         if (Media.hasPlayer) {
-                            const label = (Media.title || "Playing") + (Media.artist ? " — " + Media.artist : "")
-                            bar.handleTooltip(waveBox, label, hovered)
+                            bar.handleTooltip(waveBox, waveBox.tooltipLabel, hovered)
                         } else if (!hovered) {
                             bar.handleTooltip(waveBox, "", false)
                         }
+                    }
+                }
+                onTooltipLabelChanged: {
+                    if (waveHover.hovered && Media.hasPlayer) {
+                        bar.handleTooltip(waveBox, tooltipLabel, true)
                     }
                 }
 
@@ -330,8 +348,13 @@ PanelWindow {
             anchors { bottom: parent.bottom; left: parent.left; right: parent.right }
             panel: bar
             compact: bar.height < 700
+            audioMixerOpen: bar.audioMixerOpen
             controlCenterOpen: bar.controlCenterOpen
             powerMenuOpen: bar.powerMenuOpen
+            onToggleAudioMixer: {
+                tooltip.hide()
+                bar.toggleAudioMixer(bar.screen)
+            }
             onToggleControlCenter: {
                 tooltip.hide()
                 bar.toggleControlCenter(bar.screen)

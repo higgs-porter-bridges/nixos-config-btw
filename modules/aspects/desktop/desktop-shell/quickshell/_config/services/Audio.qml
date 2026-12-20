@@ -11,6 +11,12 @@ Singleton {
 
     readonly property var sinks: Pipewire.nodes.values.filter(n => n && n.audio && n.isSink && !n.isStream)
     readonly property var sources: Pipewire.nodes.values.filter(n => n && n.audio && !n.isSink && !n.isStream)
+    readonly property var playbackStreams: Pipewire.nodes.values.filter(n => {
+        if (!n || !n.audio || !n.isStream || !n.isSink) return false
+        const mc = n.properties?.["media.class"] ?? ""
+        if (mc && mc.startsWith("Stream/Input")) return false
+        return true
+    })
 
     readonly property bool sinkReady: !!sink?.ready && !!sink?.audio
     readonly property bool sourceReady: !!source?.ready && !!source?.audio
@@ -37,14 +43,6 @@ Singleton {
     }
     readonly property string micSymbol: (!sourceReady || micMuted) ? "mic_off" : "mic"
 
-    readonly property string volumeGlyph: {
-        if (!sinkReady || muted || volume <= 0.005) return "󰝟"
-        if (volume < 0.34) return "󰕿"
-        if (volume < 0.67) return "󰖀"
-        return "󰕾"
-    }
-    readonly property string micGlyph: (!sourceReady || micMuted) ? "󰍭" : "󰍬"
-
     signal osdTriggered(string kind, real fraction, bool isMuted, string glyph, string label)
 
     property bool _readyForOsd: false
@@ -52,6 +50,7 @@ Singleton {
     property int _lastSourceId: -1
     property real _lastSinkVol: -1
     property bool _lastSinkMuted: false
+    property real _lastSourceVol: -1
     property bool _lastSourceMuted: false
 
     Timer {
@@ -63,6 +62,7 @@ Singleton {
             audio._lastSourceId = audio.source ? audio.source.id : -1
             audio._lastSinkVol = audio.volume
             audio._lastSinkMuted = audio.muted
+            audio._lastSourceVol = audio.micVolume
             audio._lastSourceMuted = audio.micMuted
             audio._readyForOsd = true
         }
@@ -85,6 +85,7 @@ Singleton {
             if (audio.source) list.push(audio.source)
             for (const n of audio.sinks) if (list.indexOf(n) === -1) list.push(n)
             for (const n of audio.sources) if (list.indexOf(n) === -1) list.push(n)
+            for (const n of audio.playbackStreams) if (list.indexOf(n) === -1) list.push(n)
             return list
         }
     }
@@ -92,6 +93,61 @@ Singleton {
     function nodeLabel(node) {
         if (!node) return "Unavailable"
         return node.nickname || node.description || node.name || "Audio Device"
+    }
+
+    function _alsaAppName(raw) {
+        if (!raw) return ""
+        const m = raw.match(/^(?:PipeWire ALSA|ALSA Playback)\s+\[(.+)\]$/i)
+        return m ? m[1].trim() : ""
+    }
+
+    function streamLabel(node) {
+        if (!node) return "Application"
+        const props = node.properties || ({})
+        const rawApp = props["application.name"] || ""
+        const alsa = _alsaAppName(rawApp) || _alsaAppName(node.description || "")
+        if (alsa) {
+            const entry = DesktopEntries.heuristicLookup(alsa)
+            if (entry && entry.name) return entry.name
+            return alsa.charAt(0).toUpperCase() + alsa.slice(1)
+        }
+        return rawApp || node.nickname || node.description || node.name || "Application"
+    }
+
+    function streamSubtitle(node) {
+        if (!node) return ""
+        const props = node.properties || ({})
+        const media = props["media.name"] || ""
+        if (!media || media === "ALSA Playback") return ""
+        const title = streamLabel(node)
+        return media !== title ? media : ""
+    }
+
+    function streamIcon(node) {
+        if (!node) return ""
+        const props = node.properties || ({})
+        const explicit = props["application.icon-name"] || ""
+        if (explicit) return explicit
+        const alsa = _alsaAppName(props["application.name"] || "") || _alsaAppName(node.description || "")
+        const candidate = alsa || props["application.process.binary"] || props["application.name"] || ""
+        if (candidate) {
+            const entry = DesktopEntries.heuristicLookup(candidate)
+            if (entry && entry.icon) return entry.icon
+            return alsa || props["application.process.binary"] || ""
+        }
+        return ""
+    }
+
+    function setNodeVolume(node, fraction) {
+        if (!node || !node.ready || !node.audio) return
+        const clamped = Math.max(0, Math.min(1.0, fraction))
+        if (node.audio.muted && clamped > 0) node.audio.muted = false
+        node.audio.volume = clamped
+    }
+
+    function toggleNodeMute(node) {
+        if (!node || !node.ready || !node.audio) return
+        node.audio.muted = !node.audio.muted
     }
 
     function setVolume(fraction) {
@@ -143,7 +199,7 @@ Singleton {
 
     function emitMicOsd() {
         if (!sourceReady) return
-        osdTriggered("mic", micMuted ? 0 : Math.min(1, micVolume), micMuted, micSymbol, micMuted ? "Mic muted" : "Mic live")
+        osdTriggered("mic", micMuted ? 0 : Math.min(1, micVolume), micMuted, micSymbol, micMuted ? "Mic muted" : micVolumePercent + "%")
     }
 
     onSinkChanged: {
@@ -154,6 +210,7 @@ Singleton {
 
     onSourceChanged: {
         _lastSourceId = source ? source.id : -1
+        _lastSourceVol = micVolume
         _lastSourceMuted = micMuted
     }
 
@@ -183,6 +240,16 @@ Singleton {
 
     Connections {
         target: audio.source?.audio ?? null
+        function onVolumesChanged() {
+            if (!audio._readyForOsd || !audio.source || audio.source.id !== audio._lastSourceId) {
+                audio._lastSourceVol = audio.micVolume
+                return
+            }
+            if (Math.abs(audio.micVolume - audio._lastSourceVol) >= 0.005) {
+                audio._lastSourceVol = audio.micVolume
+                audio.emitMicOsd()
+            }
+        }
         function onMutedChanged() {
             if (!audio._readyForOsd || !audio.source || audio.source.id !== audio._lastSourceId) {
                 audio._lastSourceMuted = audio.micMuted

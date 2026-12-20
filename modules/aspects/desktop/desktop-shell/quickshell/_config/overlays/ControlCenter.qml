@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
@@ -11,21 +12,13 @@ PanelWindow {
     id: panel
 
     property bool open: false
-    property bool sinksExpanded: false
-    property bool sourcesExpanded: false
 
     signal lockRequested()
     signal powerMenuRequested()
 
-    property real animProgress: open ? 1 : 0
-    Behavior on animProgress {
-        NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic }
-    }
-
     function openOn(output) {
         if (output) screen = output
-        sinksExpanded = false
-        sourcesExpanded = false
+        ccFlick.contentY = 0
         Brightness.refresh()
         open = true
     }
@@ -36,10 +29,6 @@ PanelWindow {
 
     onOpenChanged: {
         Media.pollPosition = open
-        if (!open) {
-            sinksExpanded = false
-            sourcesExpanded = false
-        }
     }
 
     readonly property var netDevice: Networking.devices.values.find(d => d.connected && d.type === DeviceType.Wired)
@@ -57,7 +46,7 @@ PanelWindow {
         return "Disconnected"
     }
 
-    visible: open || animProgress > 0
+    visible: open
     color: "transparent"
     anchors { top: true; bottom: true; left: true; right: true }
     exclusionMode: ExclusionMode.Ignore
@@ -87,7 +76,6 @@ PanelWindow {
         anchors.bottomMargin: Theme.barMargin
         width: Math.min(344, Math.max(280, panel.width - Theme.barOuterWidth - Theme.barMargin * 2))
         height: sheet.height
-        opacity: panel.animProgress
 
         RectangularShadow {
             anchors.fill: sheet
@@ -99,18 +87,46 @@ PanelWindow {
 
         PanelSurface {
             id: sheet
+            readonly property real maxSheetHeight: Math.max(240, panel.height - Theme.barMargin * 2)
             width: parent.width
-            height: contentCol.implicitHeight + 28
+            height: Math.min(contentCol.implicitHeight + 28, maxSheetHeight)
             radius: Theme.radiusXl
 
             Behavior on height {
                 NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic }
             }
 
-            ColumnLayout {
-                id: contentCol
-                anchors { left: parent.left; right: parent.right; top: parent.top; margins: 14 }
-                spacing: 10
+            Flickable {
+                id: ccFlick
+                readonly property bool hasScrollbar: contentHeight > height + 1
+                anchors { fill: parent; margins: 14 }
+                contentWidth: width
+                contentHeight: contentCol.implicitHeight
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+
+                ScrollBar.vertical: ScrollBar {
+                    id: ccScroll
+                    policy: ccFlick.hasScrollbar ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
+                    width: 4
+                    padding: 0
+                    contentItem: Rectangle {
+                        implicitWidth: 4
+                        radius: 2
+                        color: ccScroll.pressed ? Theme.accent
+                             : ccScroll.hovered ? Qt.alpha(Theme.fg0, 0.42)
+                             : Qt.alpha(Theme.fg0, 0.22)
+                        Behavior on color {
+                            ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }
+                        }
+                    }
+                    background: Item {}
+                }
+
+                ColumnLayout {
+                    id: contentCol
+                    width: ccFlick.width - (ccFlick.hasScrollbar ? 8 : 0)
+                    spacing: 10
 
                 // Quick tiles row: Network + Do Not Disturb
                 RowLayout {
@@ -125,7 +141,7 @@ PanelWindow {
                         implicitHeight: 58
                         radius: Theme.radiusMd
                         readonly property bool active: !!panel.netDevice?.connected
-                        color: netHover.hovered
+                        color: (panel.isWireless && netHover.hovered)
                             ? Qt.alpha(active ? Theme.accent : Theme.fg0, active ? 0.24 : 0.14)
                             : Qt.alpha(active ? Theme.accent : Theme.surface, active ? 0.16 : 0.55)
                         border.width: 1
@@ -249,221 +265,88 @@ PanelWindow {
                     }
                 }
 
-                // Sound Output card (slider + collapsible device switcher)
+                // Peripheral Batteries card (wireless mouse, keyboard, controllers, headsets)
                 Rectangle {
+                    visible: Battery.hasPeripherals
                     Layout.fillWidth: true
-                    implicitHeight: outputCol.implicitHeight + 20
+                    implicitHeight: batteryCol.implicitHeight + 20
                     radius: Theme.radiusMd
                     color: Qt.alpha(Theme.surface, 0.52)
                     border.width: 1
                     border.color: Theme.glassSubtleBorder
 
                     ColumnLayout {
-                        id: outputCol
+                        id: batteryCol
                         anchors { left: parent.left; right: parent.right; top: parent.top; margins: 10 }
-                        spacing: 6
+                        spacing: 8
 
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: 8
+                        Repeater {
+                            model: Battery.peripherals
+                            delegate: ColumnLayout {
+                                id: devRow
+                                required property var modelData
+                                readonly property int pct: Battery.percent(modelData)
+                                readonly property bool charging: Battery.isCharging(modelData)
+                                readonly property bool critical: Battery.isCritical(modelData)
+                                readonly property bool low: Battery.isLow(modelData)
+                                readonly property color tone: charging ? Theme.success
+                                    : critical ? Theme.danger
+                                    : low ? Theme.warning
+                                    : Theme.accent
 
-                            GlassButton {
-                                compact: true
-                                pillHeight: 24
-                                symbol: Audio.volumeSymbol
-                                symbolFilled: !Audio.muted && Audio.sinkReady
-                                active: !Audio.muted && Audio.sinkReady
-                                accessibleName: "Toggle output mute"
-                                onActivated: Audio.toggleMute()
-                            }
-
-                            BarText {
                                 Layout.fillWidth: true
-                                Layout.minimumWidth: 0
-                                font.pixelSize: 12
-                                font.weight: Font.DemiBold
-                                text: Audio.nodeLabel(Audio.sink)
-                            }
+                                spacing: 5
 
-                            BarText {
-                                font.pixelSize: 11
-                                font.weight: Font.Medium
-                                color: Audio.muted ? Theme.muted : Theme.secondary
-                                text: Audio.muted ? "Muted" : Audio.volumePercent + "%"
-                            }
-
-                            GlassButton {
-                                visible: Audio.sinks.length > 1
-                                compact: true
-                                pillHeight: 22
-                                symbol: panel.sinksExpanded ? "keyboard_arrow_up" : "keyboard_arrow_down"
-                                accessibleName: "Switch audio output"
-                                onActivated: panel.sinksExpanded = !panel.sinksExpanded
-                            }
-                        }
-
-                        GlassSlider {
-                            Layout.fillWidth: true
-                            value: Audio.volume
-                            muted: Audio.muted
-                            interactive: Audio.sinkReady
-                            onMoved: v => Audio.setVolume(v)
-                        }
-
-                        ColumnLayout {
-                            visible: panel.sinksExpanded && Audio.sinks.length > 1
-                            Layout.fillWidth: true
-                            Layout.topMargin: 2
-                            spacing: 2
-
-                            Repeater {
-                                model: Audio.sinks
-                                delegate: Rectangle {
-                                    id: sinkRow
-                                    required property var modelData
-                                    readonly property bool isCurrent: Audio.sink && modelData.id === Audio.sink.id
+                                RowLayout {
                                     Layout.fillWidth: true
-                                    implicitHeight: 28
-                                    radius: Theme.radiusSm
-                                    color: isCurrent ? Qt.alpha(Theme.accent, 0.18)
-                                         : sinkHover.hovered ? Qt.alpha(Theme.fg0, 0.10) : "transparent"
+                                    spacing: 8
 
-                                    HoverHandler { id: sinkHover; cursorShape: Qt.PointingHandCursor }
-                                    TapHandler {
-                                        onTapped: {
-                                            Audio.setDefaultSink(sinkRow.modelData)
-                                            panel.sinksExpanded = false
+                                    Rectangle {
+                                        implicitWidth: 24
+                                        implicitHeight: 24
+                                        radius: 12
+                                        color: Qt.alpha(devRow.tone, 0.18)
+                                        border.width: 1
+                                        border.color: Qt.alpha(devRow.tone, 0.40)
+
+                                        SymbolIcon {
+                                            anchors.centerIn: parent
+                                            size: 14
+                                            filled: true
+                                            color: devRow.tone
+                                            name: Battery.deviceSymbol(devRow.modelData)
                                         }
                                     }
 
-                                    RowLayout {
-                                        anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
-                                        spacing: 8
-                                        SymbolIcon {
-                                            size: 14
-                                            color: sinkRow.isCurrent ? Theme.accent : "transparent"
-                                            name: "check"
-                                        }
-                                        BarText {
-                                            Layout.fillWidth: true
-                                            Layout.minimumWidth: 0
-                                            font.pixelSize: 11
-                                            font.weight: sinkRow.isCurrent ? Font.DemiBold : Font.Normal
-                                            color: sinkRow.isCurrent ? Theme.foreground : Theme.secondary
-                                            text: Audio.nodeLabel(sinkRow.modelData)
-                                        }
+                                    BarText {
+                                        Layout.fillWidth: true
+                                        Layout.minimumWidth: 0
+                                        font.pixelSize: 12
+                                        font.weight: Font.DemiBold
+                                        text: Battery.label(devRow.modelData)
+                                    }
+
+                                    SymbolIcon {
+                                        visible: devRow.charging
+                                        size: 14
+                                        color: Theme.success
+                                        name: "bolt"
+                                    }
+
+                                    BarText {
+                                        font.pixelSize: 11
+                                        font.weight: Font.DemiBold
+                                        color: (devRow.critical || devRow.low || devRow.charging) ? devRow.tone : Theme.secondary
+                                        text: devRow.pct + "%"
                                     }
                                 }
-                            }
-                        }
-                    }
-                }
 
-                // Microphone Input card
-                Rectangle {
-                    visible: Audio.sourceReady
-                    Layout.fillWidth: true
-                    implicitHeight: inputCol.implicitHeight + 20
-                    radius: Theme.radiusMd
-                    color: Qt.alpha(Theme.surface, 0.52)
-                    border.width: 1
-                    border.color: Theme.glassSubtleBorder
-
-                    ColumnLayout {
-                        id: inputCol
-                        anchors { left: parent.left; right: parent.right; top: parent.top; margins: 10 }
-                        spacing: 6
-
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: 8
-
-                            GlassButton {
-                                compact: true
-                                pillHeight: 24
-                                symbol: Audio.micSymbol
-                                symbolFilled: !Audio.micMuted && Audio.sourceReady
-                                active: !Audio.micMuted && Audio.sourceReady
-                                accessibleName: "Toggle microphone mute"
-                                onActivated: Audio.toggleMicMute()
-                            }
-
-                            BarText {
-                                Layout.fillWidth: true
-                                Layout.minimumWidth: 0
-                                font.pixelSize: 12
-                                font.weight: Font.DemiBold
-                                text: Audio.nodeLabel(Audio.source)
-                            }
-
-                            BarText {
-                                font.pixelSize: 11
-                                font.weight: Font.Medium
-                                color: Audio.micMuted ? Theme.muted : Theme.secondary
-                                text: Audio.micMuted ? "Muted" : Audio.micVolumePercent + "%"
-                            }
-
-                            GlassButton {
-                                visible: Audio.sources.length > 1
-                                compact: true
-                                pillHeight: 22
-                                symbol: panel.sourcesExpanded ? "keyboard_arrow_up" : "keyboard_arrow_down"
-                                accessibleName: "Switch microphone input"
-                                onActivated: panel.sourcesExpanded = !panel.sourcesExpanded
-                            }
-                        }
-
-                        GlassSlider {
-                            Layout.fillWidth: true
-                            value: Audio.micVolume
-                            muted: Audio.micMuted
-                            interactive: Audio.sourceReady
-                            onMoved: v => Audio.setMicVolume(v)
-                        }
-
-                        ColumnLayout {
-                            visible: panel.sourcesExpanded && Audio.sources.length > 1
-                            Layout.fillWidth: true
-                            Layout.topMargin: 2
-                            spacing: 2
-
-                            Repeater {
-                                model: Audio.sources
-                                delegate: Rectangle {
-                                    id: srcRow
-                                    required property var modelData
-                                    readonly property bool isCurrent: Audio.source && modelData.id === Audio.source.id
+                                GlassSlider {
                                     Layout.fillWidth: true
-                                    implicitHeight: 28
-                                    radius: Theme.radiusSm
-                                    color: isCurrent ? Qt.alpha(Theme.accent, 0.18)
-                                         : srcHover.hovered ? Qt.alpha(Theme.fg0, 0.10) : "transparent"
-
-                                    HoverHandler { id: srcHover; cursorShape: Qt.PointingHandCursor }
-                                    TapHandler {
-                                        onTapped: {
-                                            Audio.setDefaultSource(srcRow.modelData)
-                                            panel.sourcesExpanded = false
-                                        }
-                                    }
-
-                                    RowLayout {
-                                        anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
-                                        spacing: 8
-                                        SymbolIcon {
-                                            size: 14
-                                            color: srcRow.isCurrent ? Theme.accent : "transparent"
-                                            name: "check"
-                                        }
-                                        BarText {
-                                            Layout.fillWidth: true
-                                            Layout.minimumWidth: 0
-                                            font.pixelSize: 11
-                                            font.weight: srcRow.isCurrent ? Font.DemiBold : Font.Normal
-                                            color: srcRow.isCurrent ? Theme.foreground : Theme.secondary
-                                            text: Audio.nodeLabel(srcRow.modelData)
-                                        }
-                                    }
+                                    interactive: false
+                                    trackHeight: 4
+                                    value: devRow.pct / 100
+                                    fillColor: devRow.tone
                                 }
                             }
                         }
@@ -555,13 +438,11 @@ PanelWindow {
                                 implicitHeight: 44
                                 radius: Theme.radiusSm
                                 color: Qt.alpha(Theme.accent, 0.16)
-                                clip: true
 
-                                Image {
+                                RoundedImage {
                                     id: albumArt
                                     anchors.fill: parent
-                                    sourceSize: Qt.size(88, 88)
-                                    fillMode: Image.PreserveAspectCrop
+                                    radius: Theme.radiusSm
                                     source: Media.artUrl
                                 }
 
@@ -693,6 +574,7 @@ PanelWindow {
                             panel.powerMenuRequested()
                         }
                     }
+                }
                 }
             }
         }

@@ -12,11 +12,13 @@ ShellRoot {
     id: shell
 
     readonly property bool launcherOpen: !!launcherLoader.item?.open
+    readonly property bool audioMixerOpen: !!audioMixerLoader.item?.open
     readonly property bool controlCenterOpen: !!controlCenterLoader.item?.open
     readonly property bool powerMenuOpen: !!powerMenuLoader.item?.open
 
     function closeOverlays(except) {
         if (except !== "launcher" && launcherLoader.item?.open) launcherLoader.item.close()
+        if (except !== "audioMixer" && audioMixerLoader.item?.open) audioMixerLoader.item.close()
         if (except !== "notifications" && notificationsLoader.item?.open) notificationsLoader.item.close()
         if (except !== "controlCenter" && controlCenterLoader.item?.open) controlCenterLoader.item.close()
         if (except !== "power" && powerMenuLoader.item?.open) powerMenuLoader.item.close()
@@ -26,9 +28,15 @@ ShellRoot {
         return output ?? Niri.screenForFocusedOutput()
     }
 
+    function ensureOverlay(loader) {
+        if (!loader.item) loader.active = true
+        return loader.item
+    }
+
     function openLauncher(output) {
         closeOverlays("launcher")
-        launcherLoader.item.openOn(targetScreen(output))
+        const item = ensureOverlay(launcherLoader)
+        if (item) item.openOn(targetScreen(output))
     }
 
     function toggleLauncher(output) {
@@ -39,13 +47,24 @@ ShellRoot {
         openLauncher(output)
     }
 
+    function toggleAudioMixer(output) {
+        if (audioMixerLoader.item?.open) {
+            audioMixerLoader.item.close()
+            return
+        }
+        closeOverlays("audioMixer")
+        const item = ensureOverlay(audioMixerLoader)
+        if (item) item.openOn(targetScreen(output))
+    }
+
     function toggleNotifications(output) {
         if (notificationsLoader.item?.open) {
             notificationsLoader.item.close()
             return
         }
         closeOverlays("notifications")
-        notificationsLoader.item.openOn(targetScreen(output))
+        const item = ensureOverlay(notificationsLoader)
+        if (item) item.openOn(targetScreen(output))
     }
 
     function toggleControlCenter(output) {
@@ -54,7 +73,8 @@ ShellRoot {
             return
         }
         closeOverlays("controlCenter")
-        controlCenterLoader.item.openOn(targetScreen(output))
+        const item = ensureOverlay(controlCenterLoader)
+        if (item) item.openOn(targetScreen(output))
     }
 
     function togglePowerMenu(output) {
@@ -63,7 +83,8 @@ ShellRoot {
             return
         }
         closeOverlays("power")
-        powerMenuLoader.item.openOn(targetScreen(output))
+        const item = ensureOverlay(powerMenuLoader)
+        if (item) item.openOn(targetScreen(output))
     }
 
     function lockSession() {
@@ -71,11 +92,22 @@ ShellRoot {
         lockScreen.lock()
     }
 
+    function suspendSession() {
+        closeOverlays("")
+        lockScreen.lockAndSuspend()
+    }
+
     // Lazily preloaded overlays (async in frame gaps; instant on first access)
     LazyLoader {
         id: launcherLoader
         loading: true
         AppLauncher {}
+    }
+
+    LazyLoader {
+        id: audioMixerLoader
+        loading: true
+        AudioMixer {}
     }
 
     LazyLoader {
@@ -98,6 +130,7 @@ ShellRoot {
         loading: true
         PowerMenu {
             onLockRequested: shell.lockSession()
+            onSuspendRequested: shell.suspendSession()
         }
     }
 
@@ -110,6 +143,11 @@ ShellRoot {
     IpcHandler {
         target: "launcher"
         function toggle(): void { shell.toggleLauncher(null) }
+    }
+
+    IpcHandler {
+        target: "audioMixer"
+        function toggle(): void { shell.toggleAudioMixer(null) }
     }
 
     IpcHandler {
@@ -151,9 +189,11 @@ ShellRoot {
         model: Quickshell.screens
         StatusBar {
             launcherOpen: shell.launcherOpen
+            audioMixerOpen: shell.audioMixerOpen
             controlCenterOpen: shell.controlCenterOpen
             powerMenuOpen: shell.powerMenuOpen
             onOpenLauncher: output => shell.openLauncher(output)
+            onToggleAudioMixer: output => shell.toggleAudioMixer(output)
             onToggleNotifications: output => shell.toggleNotifications(output)
             onToggleControlCenter: output => shell.toggleControlCenter(output)
             onTogglePowerMenu: output => shell.togglePowerMenu(output)

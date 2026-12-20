@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Effects
 import Quickshell
 import Quickshell.Networking
 import Quickshell.Services.SystemTray
@@ -11,9 +10,11 @@ Column {
 
     required property PanelWindow panel
     required property bool compact
+    property bool audioMixerOpen: false
     property bool controlCenterOpen: false
     property bool powerMenuOpen: false
 
+    signal toggleAudioMixer()
     signal toggleControlCenter()
     signal toggleNotifications()
     signal togglePowerMenu()
@@ -33,8 +34,9 @@ Column {
     readonly property var trayItems: SystemTray.items.values
     readonly property bool trayCollapsible: trayItems.length > 3
 
-    // Contextual visibility: hide healthy wired ethernet, idle unmuted mic, and default primary layout
+    // Contextual visibility: hide healthy wired ethernet, charged peripherals, idle unmuted mic, and default primary layout
     readonly property bool showNetwork: !wiredHealthy || controlCenterOpen
+    readonly property bool showPeripheralBattery: Battery.hasLowPeripheral
     readonly property bool showMic: Audio.sourceReady && (Audio.micInUse || Audio.micMuted)
     readonly property bool showLayout: Niri.hasMultipleLayouts && Niri.keyboardLayoutIndex !== 0
 
@@ -98,9 +100,12 @@ Column {
                         anchors.centerIn: parent
                         width: 14
                         height: 14
-                        sourceSize: Qt.size(16, 16)
-                        fillMode: Image.PreserveAspectFit
+                        asynchronous: true
                         smooth: true
+                        mipmap: true
+                        readonly property int dprSize: Math.max(24, Math.ceil(width * (Screen.devicePixelRatio || 1)))
+                        sourceSize: Qt.size(dprSize, dprSize)
+                        fillMode: Image.PreserveAspectFit
                         opacity: trayHover.hovered ? 1.0 : 0.78
                         source: trayDelegate.modelData.icon || ""
 
@@ -184,37 +189,12 @@ Column {
             width: 24
             height: 24
 
-            Image {
+            RoundedImage {
                 id: mediaArt
                 anchors.fill: parent
-                sourceSize: Qt.size(48, 48)
-                fillMode: Image.PreserveAspectCrop
-                smooth: true
-                visible: false
-                source: Media.artUrl
-            }
-
-            Rectangle {
-                id: mediaArtMask
-                anchors.fill: parent
                 radius: 5
-                visible: false
-                layer.enabled: true
-            }
-
-            MultiEffect {
-                anchors.fill: parent
-                visible: mediaArt.status === Image.Ready
-                source: mediaArt
-                maskEnabled: true
-                maskSource: mediaArtMask
-                maskThresholdMin: 0.5
-                maskSpreadAtMin: 1.0
-                opacity: Media.isPlaying ? 0.96 : 0.52
-
-                Behavior on opacity {
-                    NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }
-                }
+                source: Media.artUrl
+                imageOpacity: Media.isPlaying ? 0.96 : 0.52
             }
 
             // Fallback symbol when no cover art is available
@@ -332,6 +312,27 @@ Column {
                 onTooltipHoverChanged: (t, txt, h) => column.tooltipHoverChanged(t, txt, h)
             }
 
+            // Peripheral Battery (contextual: shown only when a wireless peripheral is <= 25% and not charging)
+            BarGlyphButton {
+                visible: column.showPeripheralBattery
+                width: parent.width
+                pillSize: 26
+                height: 26
+                symbol: Battery.deviceSymbol(Battery.lowestPeripheral)
+                symbolFilled: true
+                glyphSize: 16
+                danger: Battery.isCritical(Battery.lowestPeripheral)
+                accentColor: danger ? Theme.danger : Theme.warning
+                glyphColor: danger ? Theme.danger : Theme.warning
+                level: Battery.lowestPeripheral ? Battery.percent(Battery.lowestPeripheral) / 100 : -1
+                badgeVisible: true
+                badgeColor: danger ? Theme.danger : Theme.warning
+                accessibleName: Battery.lowTooltip || "Low peripheral battery"
+                tooltipText: Battery.lowTooltip + " · Control Center"
+                onActivated: column.toggleControlCenter()
+                onTooltipHoverChanged: (t, txt, h) => column.tooltipHoverChanged(t, txt, h)
+            }
+
             // Microphone (contextual: shown only when actively recording or muted)
             BarGlyphButton {
                 visible: column.showMic
@@ -352,12 +353,12 @@ Column {
                     ? "Microphone muted · Click to unmute"
                     : ("Microphone active (" + Audio.micVolumePercent + "%) · Click to mute")
                 onActivated: Audio.toggleMicMute()
-                onSecondaryActivated: column.toggleControlCenter()
+                onSecondaryActivated: column.toggleAudioMixer()
                 onScrolled: dir => Audio.adjustMicVolume(dir * 0.05)
                 onTooltipHoverChanged: (t, txt, h) => column.tooltipHoverChanged(t, txt, h)
             }
 
-            // Audio Output (scroll adjusts volume with subtle vertical meter)
+            // Audio Output (left-click opens Audio Mixer, right-click mutes, scroll adjusts volume)
             BarGlyphButton {
                 width: parent.width
                 pillSize: 26
@@ -366,16 +367,18 @@ Column {
                 symbol: Audio.volumeSymbol
                 symbolFilled: !Audio.muted && Audio.sinkReady && Audio.volume > 0.005
                 glyphSize: 16
-                dimmed: !Audio.sinkReady || Audio.muted
+                active: column.audioMixerOpen
+                dimmed: (!Audio.sinkReady || Audio.muted) && !column.audioMixerOpen
                 level: Audio.sinkReady && !Audio.muted ? Audio.volume : -1
                 checkable: true
-                checked: Audio.muted
-                accessibleName: Audio.muted ? "Unmute sound" : "Mute sound"
+                checked: column.audioMixerOpen
+                accessibleName: "Audio mixer"
                 tooltipText: Audio.muted
-                    ? "Volume muted · Scroll or click to unmute"
-                    : ("Volume: " + Audio.volumePercent + "% · Right-click for Control Center")
-                onActivated: Audio.toggleMute()
-                onSecondaryActivated: column.toggleControlCenter()
+                    ? "Volume muted · Click for Mixer · Right-click to unmute"
+                    : ("Volume: " + Audio.volumePercent + "% · Click for Mixer · Right-click to mute")
+                onActivated: column.toggleAudioMixer()
+                onSecondaryActivated: Audio.toggleMute()
+                onMiddleActivated: Audio.toggleMute()
                 onScrolled: dir => Audio.adjustVolume(dir * 0.05)
                 onTooltipHoverChanged: (t, txt, h) => column.tooltipHoverChanged(t, txt, h)
             }
