@@ -27,16 +27,23 @@
         };
       };
 
+      wallpaper = ./config/wallpaper.jpeg;
+
+      applyWallpaper = pkgs.writeShellApplication {
+        name = "awww-apply-wallpaper";
+        runtimeInputs = [ pkgs.awww ];
+        text = ''
+          for _ in $(seq 50); do
+            awww query >/dev/null 2>&1 && break
+            sleep 0.1
+          done
+          exec awww img ${wallpaper}
+        '';
+      };
+
       niri = wrap "niri" {
         settings = {
           include = "${./config}/config.kdl";
-          spawn-at-startup = [
-            [
-              "sh"
-              "-c"
-              "sleep 1 && awww img ${./config/wallpaper.jpeg}"
-            ]
-          ];
         };
 
         package = lib.mkForce (
@@ -91,6 +98,39 @@
       hjem.users.${config.local.user.name}.xdg.config.files = {
         "gtk-3.0/settings.ini".text = gtkSettings;
         "gtk-4.0/settings.ini".text = gtkSettings;
+      };
+
+      systemd.user.services = {
+        awww-daemon = {
+          description = "awww Wayland wallpaper daemon";
+          after = [ "graphical-session.target" ];
+          partOf = [ "graphical-session.target" ];
+          wantedBy = [ "graphical-session.target" ];
+          unitConfig = {
+            StartLimitIntervalSec = 60;
+            StartLimitBurst = 5;
+          };
+          serviceConfig = {
+            ExecStart = lib.getExe' pkgs.awww "awww-daemon";
+            Restart = "on-failure";
+            RestartSec = 1;
+            TimeoutStopSec = 5;
+          };
+        };
+
+        awww-wallpaper = {
+          description = "Apply Niri desktop wallpaper via awww";
+          after = [ "awww-daemon.service" ];
+          requires = [ "awww-daemon.service" ];
+          partOf = [ "graphical-session.target" ];
+          wantedBy = [ "graphical-session.target" ];
+          restartTriggers = [ wallpaper ];
+          serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+            ExecStart = lib.getExe applyWallpaper;
+          };
+        };
       };
     };
 }
