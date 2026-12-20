@@ -1,29 +1,24 @@
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Networking
-import Quickshell.Wayland
 import "../services"
 import "../components"
 
-PanelWindow {
+DrawerOverlay {
     id: panel
 
-    property bool open: false
+    namespace: "quickshell-control-center"
+    preferredWidth: 344
+    minWidth: 280
+    contentHeight: contentCol.implicitHeight + 28
 
     signal powerMenuRequested()
 
-    function openOn(output) {
-        if (output) screen = output
+    onAboutToOpen: {
         ccFlick.contentY = 0
         Brightness.refresh()
-        open = true
-    }
-
-    function close() {
-        open = false
     }
 
     onOpenChanged: {
@@ -45,87 +40,23 @@ PanelWindow {
         return "Disconnected"
     }
 
-    visible: open
-    color: "transparent"
-    anchors { top: true; bottom: true; left: true; right: true }
-    exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.namespace: "quickshell-control-center"
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-    BackgroundEffect.blurRegion: Region { item: sheet; radius: sheet.radius }
+    Flickable {
+        id: ccFlick
+        readonly property bool hasScrollbar: contentHeight > height + 1
+        anchors { fill: parent; margins: 14 }
+        contentWidth: width
+        contentHeight: contentCol.implicitHeight
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
 
-    Shortcut {
-        sequence: "Escape"
-        context: Qt.ApplicationShortcut
-        enabled: panel.open
-        onActivated: panel.close()
-    }
-
-    MouseArea {
-        anchors.fill: parent
-        onClicked: mouse => {
-            if (!sheet.contains(mapToItem(sheet, mouse.x, mouse.y))) panel.close()
-        }
-    }
-
-    Item {
-        id: container
-        x: Theme.barOuterWidth + Theme.barMargin
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: Theme.barMargin
-        width: Math.min(344, Math.max(280, panel.width - Theme.barOuterWidth - Theme.barMargin * 2))
-        height: sheet.height
-
-        RectangularShadow {
-            anchors.fill: sheet
-            radius: sheet.radius
-            blur: 26
-            offset.y: 8
-            color: Theme.shadowColor
+        ScrollBar.vertical: GlassScrollBar {
+            active: ccFlick.hasScrollbar
         }
 
-        PanelSurface {
-            id: sheet
-            readonly property real maxSheetHeight: Math.max(240, panel.height - Theme.barMargin * 2)
-            width: parent.width
-            height: Math.min(contentCol.implicitHeight + 28, maxSheetHeight)
-            radius: Theme.radiusXl
-
-            Behavior on height {
-                NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic }
-            }
-
-            Flickable {
-                id: ccFlick
-                readonly property bool hasScrollbar: contentHeight > height + 1
-                anchors { fill: parent; margins: 14 }
-                contentWidth: width
-                contentHeight: contentCol.implicitHeight
-                clip: true
-                boundsBehavior: Flickable.StopAtBounds
-
-                ScrollBar.vertical: ScrollBar {
-                    id: ccScroll
-                    policy: ccFlick.hasScrollbar ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
-                    width: 4
-                    padding: 0
-                    contentItem: Rectangle {
-                        implicitWidth: 4
-                        radius: 2
-                        color: ccScroll.pressed ? Theme.accent
-                             : ccScroll.hovered ? Qt.alpha(Theme.fg0, 0.42)
-                             : Qt.alpha(Theme.fg0, 0.22)
-                        Behavior on color {
-                            ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }
-                        }
-                    }
-                    background: Item {}
-                }
-
-                ColumnLayout {
-                    id: contentCol
-                    width: ccFlick.width - (ccFlick.hasScrollbar ? 8 : 0)
-                    spacing: 10
+        ColumnLayout {
+            id: contentCol
+            width: ccFlick.width - (ccFlick.hasScrollbar ? 8 : 0)
+            spacing: 10
 
                 // Quick tiles row: Network + Do Not Disturb
                 RowLayout {
@@ -265,14 +196,10 @@ PanelWindow {
                 }
 
                 // Peripheral Batteries card (wireless mouse, keyboard, controllers, headsets)
-                Rectangle {
+                GlassCard {
                     visible: Battery.hasPeripherals
                     Layout.fillWidth: true
                     implicitHeight: batteryCol.implicitHeight + 20
-                    radius: Theme.radiusMd
-                    color: Qt.alpha(Theme.surface, 0.52)
-                    border.width: 1
-                    border.color: Theme.glassSubtleBorder
 
                     ColumnLayout {
                         id: batteryCol
@@ -353,14 +280,10 @@ PanelWindow {
                 }
 
                 // Display Brightness card (DDC/CI via raito)
-                Rectangle {
+                GlassCard {
                     visible: Brightness.available
                     Layout.fillWidth: true
                     implicitHeight: brightCol.implicitHeight + 20
-                    radius: Theme.radiusMd
-                    color: Qt.alpha(Theme.surface, 0.52)
-                    border.width: 1
-                    border.color: Theme.glassSubtleBorder
 
                     ColumnLayout {
                         id: brightCol
@@ -414,14 +337,10 @@ PanelWindow {
                 }
 
                 // Media Player card (MPRIS: Spotify, mpv, browsers)
-                Rectangle {
+                GlassCard {
                     visible: Media.hasPlayer
                     Layout.fillWidth: true
                     implicitHeight: mediaCol.implicitHeight + 20
-                    radius: Theme.radiusMd
-                    color: Qt.alpha(Theme.surface, 0.52)
-                    border.width: 1
-                    border.color: Theme.glassSubtleBorder
 
                     ColumnLayout {
                         id: mediaCol
@@ -563,8 +482,6 @@ PanelWindow {
                         }
                     }
                 }
-                }
-            }
         }
     }
 }

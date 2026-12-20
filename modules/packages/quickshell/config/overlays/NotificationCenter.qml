@@ -1,28 +1,29 @@
 import QtQuick
-import QtQuick.Effects
+import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Wayland
 import "../services"
 import "../components"
 
-PanelWindow {
+DrawerOverlay {
     id: center
 
-    property bool open: false
-    property var expandedGroups: ({})
+    namespace: "quickshell-notification-center"
+    preferredWidth: 368
+    minWidth: 290
+    contentHeight: headerRow.height + bodyHeight + 36
 
-    function openOn(output) {
-        if (output) screen = output
+    property var expandedGroups: ({})
+    readonly property real maxBodyHeight: Math.max(160, center.height * 0.72)
+    readonly property real bodyHeight: Notifications.count > 0
+        ? Math.min(cards.implicitHeight, maxBodyHeight)
+        : emptyState.implicitHeight
+
+    onAboutToOpen: {
         expandedGroups = ({})
         viewport.contentY = 0
         Notifications.centerOpen = true
         Notifications.markRead()
-        open = true
-    }
-
-    function close() {
-        open = false
     }
 
     onOpenChanged: {
@@ -52,62 +53,9 @@ PanelWindow {
         expandedGroups = next
     }
 
-    visible: open
-    color: "transparent"
-    anchors { top: true; bottom: true; left: true; right: true }
-    exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.namespace: "quickshell-notification-center"
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-    BackgroundEffect.blurRegion: Region { item: sheet; radius: sheet.radius }
-
-    Shortcut {
-        sequence: "Escape"
-        context: Qt.ApplicationShortcut
-        enabled: center.open
-        onActivated: center.close()
-    }
-
-    MouseArea {
-        anchors.fill: parent
-        onClicked: mouse => {
-            if (!sheet.contains(mapToItem(sheet, mouse.x, mouse.y))) center.close()
-        }
-    }
-
-    Item {
-        id: container
-        x: Theme.barOuterWidth + Theme.barMargin
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: Theme.barMargin
-        width: Math.min(368, Math.max(290, center.width - Theme.barOuterWidth - Theme.barMargin * 2))
-        height: sheet.height
-
-        RectangularShadow {
-            anchors.fill: sheet
-            radius: sheet.radius
-            blur: 26
-            offset.y: 8
-            color: Theme.shadowColor
-        }
-
-        PanelSurface {
-            id: sheet
-            width: parent.width
-            readonly property real maxBodyHeight: Math.max(160, center.height * 0.72)
-            readonly property real bodyHeight: Notifications.count > 0
-                ? Math.min(cards.implicitHeight, maxBodyHeight)
-                : emptyState.implicitHeight
-            height: headerRow.height + bodyHeight + 36
-            radius: Theme.radiusXl
-
-            Behavior on height {
-                NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic }
-            }
-
-            // Header bar
-            RowLayout {
-                id: headerRow
+    // Header bar
+    RowLayout {
+        id: headerRow
                 anchors { top: parent.top; left: parent.left; right: parent.right; margins: 14 }
                 height: 28
                 spacing: 6
@@ -192,6 +140,7 @@ PanelWindow {
             // Notification stacks list
             Flickable {
                 id: viewport
+                readonly property bool hasScrollbar: contentHeight > height + 1
                 visible: Notifications.count > 0
                 anchors {
                     top: headerRow.bottom
@@ -208,9 +157,13 @@ PanelWindow {
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
 
+                ScrollBar.vertical: GlassScrollBar {
+                    active: viewport.hasScrollbar
+                }
+
                 Column {
                     id: cards
-                    width: viewport.width
+                    width: viewport.width - (viewport.hasScrollbar ? 8 : 0)
                     spacing: 8
 
                     move: Transition {
@@ -283,6 +236,4 @@ PanelWindow {
                     }
                 }
             }
-        }
-    }
 }

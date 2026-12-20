@@ -639,22 +639,8 @@ PanelWindow {
                         positionViewAtBeginning()
                     }
 
-                    ScrollBar.vertical: ScrollBar {
-                        id: vScroll
-                        policy: list.hasScrollbar ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
-                        width: 4
-                        padding: 0
-                        contentItem: Rectangle {
-                            implicitWidth: 4
-                            radius: 2
-                            color: vScroll.pressed ? Theme.accent
-                                 : vScroll.hovered ? Qt.alpha(Theme.fg0, 0.42)
-                                 : Qt.alpha(Theme.fg0, 0.22)
-                            Behavior on color {
-                                ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }
-                            }
-                        }
-                        background: Item {}
+                    ScrollBar.vertical: GlassScrollBar {
+                        active: list.hasScrollbar
                     }
 
                     delegate: Rectangle {

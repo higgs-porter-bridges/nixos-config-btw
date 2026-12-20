@@ -33,59 +33,27 @@ ShellRoot {
         return loader.item
     }
 
+    function toggleOverlay(name, loader, output) {
+        if (loader.item?.open) {
+            loader.item.close()
+            return
+        }
+        closeOverlays(name)
+        const item = ensureOverlay(loader)
+        if (item) item.openOn(targetScreen(output))
+    }
+
     function openLauncher(output) {
         closeOverlays("launcher")
         const item = ensureOverlay(launcherLoader)
         if (item) item.openOn(targetScreen(output))
     }
 
-    function toggleLauncher(output) {
-        if (launcherLoader.item?.open) {
-            launcherLoader.item.close()
-            return
-        }
-        openLauncher(output)
-    }
-
-    function toggleAudioMixer(output) {
-        if (audioMixerLoader.item?.open) {
-            audioMixerLoader.item.close()
-            return
-        }
-        closeOverlays("audioMixer")
-        const item = ensureOverlay(audioMixerLoader)
-        if (item) item.openOn(targetScreen(output))
-    }
-
-    function toggleNotifications(output) {
-        if (notificationsLoader.item?.open) {
-            notificationsLoader.item.close()
-            return
-        }
-        closeOverlays("notifications")
-        const item = ensureOverlay(notificationsLoader)
-        if (item) item.openOn(targetScreen(output))
-    }
-
-    function toggleControlCenter(output) {
-        if (controlCenterLoader.item?.open) {
-            controlCenterLoader.item.close()
-            return
-        }
-        closeOverlays("controlCenter")
-        const item = ensureOverlay(controlCenterLoader)
-        if (item) item.openOn(targetScreen(output))
-    }
-
-    function togglePowerMenu(output) {
-        if (powerMenuLoader.item?.open) {
-            powerMenuLoader.item.close()
-            return
-        }
-        closeOverlays("power")
-        const item = ensureOverlay(powerMenuLoader)
-        if (item) item.openOn(targetScreen(output))
-    }
+    function toggleLauncher(output) { toggleOverlay("launcher", launcherLoader, output) }
+    function toggleAudioMixer(output) { toggleOverlay("audioMixer", audioMixerLoader, output) }
+    function toggleNotifications(output) { toggleOverlay("notifications", notificationsLoader, output) }
+    function toggleControlCenter(output) { toggleOverlay("controlCenter", controlCenterLoader, output) }
+    function togglePowerMenu(output) { toggleOverlay("power", powerMenuLoader, output) }
 
     function suspendSession() {
         closeOverlays("")
