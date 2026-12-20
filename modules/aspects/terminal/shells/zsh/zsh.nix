@@ -1,6 +1,7 @@
 {
   flake.modules.nixos.zsh =
     {
+      config,
       pkgs,
       wrap,
       ...
@@ -48,8 +49,6 @@
         };
 
         extraRC = ''
-          mkdir -p "$HOME/.config/zsh"
-
           bindkey '^H' backward-kill-word
           bindkey '^[[3;5~' kill-word
           bindkey "^[[1;5C" forward-word
@@ -81,6 +80,11 @@
         enable = true;
         package = zsh;
         enableGlobalCompInit = false;
+      };
+
+      hjem.users.${config.local.user.name}.xdg.config.files."zsh" = {
+        type = "directory";
+        permissions = "0755";
       };
     };
 }

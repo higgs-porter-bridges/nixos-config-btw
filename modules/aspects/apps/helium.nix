@@ -38,7 +38,7 @@
       imports = [ inputs.helium-browser.nixosModules.default ];
 
       environment.variables.BROWSER = "helium";
-      xdg.mime.defaultApplications = {
+      hjem.users.${config.local.user.name}.xdg.mime-apps.default-applications = {
         "x-scheme-handler/http" = "helium.desktop";
         "x-scheme-handler/https" = "helium.desktop";
         "text/html" = "helium.desktop";

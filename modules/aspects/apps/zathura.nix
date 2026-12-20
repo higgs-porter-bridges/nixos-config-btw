@@ -1,6 +1,7 @@
 {
   flake.modules.nixos.zathura =
     {
+      config,
       theme,
       wrap,
       ...
@@ -57,5 +58,9 @@
           };
         })
       ];
+
+      hjem.users.${config.local.user.name}.xdg.mime-apps.default-applications = {
+        "application/pdf" = "org.pwmt.zathura.desktop";
+      };
     };
 }

@@ -10,6 +10,7 @@
 
   flake.modules.nixos.niri =
     {
+      config,
       pkgs,
       lib,
       system,
@@ -17,6 +18,15 @@
       ...
     }:
     let
+      gtkSettings = lib.generators.toINI { } {
+        Settings = {
+          gtk-application-prefer-dark-theme = true;
+          gtk-cursor-theme-name = "Bibata-Modern-Ice";
+          gtk-cursor-theme-size = 24;
+          gtk-font-name = "Noto Sans 10";
+        };
+      };
+
       niri = wrap "niri" {
         settings = {
           include = "${./config}/config.kdl";
@@ -78,5 +88,9 @@
         };
       };
 
+      hjem.users.${config.local.user.name}.xdg.config.files = {
+        "gtk-3.0/settings.ini".text = gtkSettings;
+        "gtk-4.0/settings.ini".text = gtkSettings;
+      };
     };
 }

@@ -1,6 +1,7 @@
 {
   flake.modules.nixos.mpv =
     {
+      config,
       pkgs,
       lib,
       theme,
@@ -48,5 +49,17 @@
           };
         })
       ];
+
+      hjem.users.${config.local.user.name}.xdg.mime-apps.default-applications = {
+        "video/mp4" = "mpv.desktop";
+        "video/x-matroska" = "mpv.desktop";
+        "video/webm" = "mpv.desktop";
+        "video/quicktime" = "mpv.desktop";
+        "audio/mpeg" = "mpv.desktop";
+        "audio/flac" = "mpv.desktop";
+        "audio/ogg" = "mpv.desktop";
+        "audio/opus" = "mpv.desktop";
+        "audio/wav" = "mpv.desktop";
+      };
     };
 }
