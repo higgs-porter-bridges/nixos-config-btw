@@ -34,14 +34,14 @@
             defaultFgColor = [ theme.colors.foreground ];
           };
         };
-        git.pagers = [
+        git.diffRenderers = [
           {
             colorArg = "always";
-            pager = "${lib.getExe pkgs.delta} --dark --paging=never --line-numbers --hyperlinks --hyperlinks-file-link-format=\"lazygit-edit://{path}:{line}\"";
+            command = "${lib.getExe pkgs.delta} --dark --paging=never --line-numbers --hyperlinks --hyperlinks-file-link-format=\"lazygit-edit://{path}:{line}\"";
           }
           {
             colorArg = "always";
-            pager = "${lib.getExe pkgs.delta} --dark --paging=never --side-by-side --line-numbers --hyperlinks --hyperlinks-file-link-format=\"lazygit-edit://{path}:{line}\"";
+            command = "${lib.getExe pkgs.delta} --dark --paging=never --side-by-side --line-numbers --hyperlinks --hyperlinks-file-link-format=\"lazygit-edit://{path}:{line}\"";
           }
         ];
       };
