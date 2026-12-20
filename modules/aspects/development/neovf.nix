@@ -20,10 +20,10 @@
     };
 
   flake.modules.nixos.neovim =
-    { pkgs, ... }:
+    { pkgs, system, ... }:
     {
       environment.systemPackages = with pkgs; [
-        config.flake.packages.${pkgs.stdenv.hostPlatform.system}.neovf
+        config.flake.packages.${system}.neovf
 
         ripgrep
         tree-sitter

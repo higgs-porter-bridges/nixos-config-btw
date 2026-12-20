@@ -12,34 +12,29 @@
     {
       pkgs,
       lib,
-      config,
+      system,
+      wrap,
       ...
     }:
     let
-      niri =
-        (inputs.wrappers.wrapperModules.niri.apply {
-          inherit pkgs;
-          imports = [
-            (config.local.wrappers.niri or { })
+      niri = wrap "niri" {
+        settings = {
+          include = "${./config}/config.kdl";
+          spawn-at-startup = [
+            [
+              "sh"
+              "-c"
+              "sleep 1 && awww img ${./config/wallpaper.jpeg}"
+            ]
           ];
+        };
 
-          settings = {
-            include = "${./config}/config.kdl";
-            spawn-at-startup = [
-              [
-                "sh"
-                "-c"
-                "sleep 1 && awww img ${./config/wallpaper.jpeg}"
-              ]
-            ];
-          };
-
-          package = lib.mkForce (
-            inputs.niri.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (_: {
-              doCheck = false;
-            })
-          );
-        }).wrapper;
+        package = lib.mkForce (
+          inputs.niri.packages.${system}.default.overrideAttrs (_: {
+            doCheck = false;
+          })
+        );
+      };
     in
     {
       programs.niri = {

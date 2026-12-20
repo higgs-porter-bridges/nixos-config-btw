@@ -8,9 +8,10 @@
 
   flake.modules.nixos.hex =
     {
-      config,
       lib,
       pkgs,
+      system,
+      wrapCustom,
       ...
     }:
     let
@@ -28,30 +29,24 @@
           };
 
           config = {
-            package = inputs.hex.packages.${config.pkgs.stdenv.hostPlatform.system}.hex;
+            package = inputs.hex.packages.${system}.hex;
             passthru.settingsFile = settingsFile;
           };
         }
       );
 
-      hex =
-        (hexWrapper.apply {
-          inherit pkgs;
-          imports = [
-            (config.local.wrappers.hex or { })
-          ];
-
-          settings = {
-            "transcription.model" = "cohere_transcribe_2_nano";
-            "labs.live_typing" = true;
-            "labs.unload_idle" = true;
-            "labs.unload_idle_minutes" = 5;
-            release_microphone_while_idle = true;
-            paste_with_shift = true;
-            indicator_position = "top";
-            enable_on_launch = true;
-          };
-        }).wrapper;
+      hex = wrapCustom "hex" hexWrapper {
+        settings = {
+          "transcription.model" = "cohere_transcribe_2_nano";
+          "labs.live_typing" = true;
+          "labs.unload_idle" = true;
+          "labs.unload_idle_minutes" = 5;
+          release_microphone_while_idle = true;
+          paste_with_shift = true;
+          indicator_position = "top";
+          enable_on_launch = true;
+        };
+      };
 
       waitForSession = pkgs.writeShellApplication {
         name = "hex-wait-for-session";

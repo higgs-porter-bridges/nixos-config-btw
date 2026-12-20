@@ -8,7 +8,7 @@
     }:
     inputs.nixpkgs.lib.nixosSystem {
       inherit system;
-      specialArgs = { inherit inputs; };
+      specialArgs = { inherit inputs system; };
       modules = [
         config.flake.modules.nixos.core
       ]

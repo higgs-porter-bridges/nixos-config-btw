@@ -6,7 +6,12 @@
   };
 
   flake.modules.nixos.helium =
-    { config, pkgs, ... }:
+    {
+      config,
+      pkgs,
+      system,
+      ...
+    }:
     let
       # Chromium reads initial_preferences next to the executable on first run.
       initialPreferences = builtins.toFile "helium-initial-preferences.json" (
@@ -42,17 +47,15 @@
 
       programs.helium = {
         enable = true;
-        package =
-          inputs.helium-browser.packages.${pkgs.stdenv.hostPlatform.system}.helium.overrideAttrs
-            (old: {
-              postInstall = (old.postInstall or "") + ''
-                ln -sf ${initialPreferences} "$out/opt/helium/initial_preferences"
-              '';
-              # Let Helium discover the Vulkan drivers installed by NixOS.
-              preFixup = (old.preFixup or "") + ''
-                gappsWrapperArgs+=(--prefix VK_ADD_DRIVER_FILES : "${pkgs.addDriverRunpath.driverLink}/share/vulkan/icd.d")
-              '';
-            });
+        package = inputs.helium-browser.packages.${system}.helium.overrideAttrs (old: {
+          postInstall = (old.postInstall or "") + ''
+            ln -sf ${initialPreferences} "$out/opt/helium/initial_preferences"
+          '';
+          # Let Helium discover the Vulkan drivers installed by NixOS.
+          preFixup = (old.preFixup or "") + ''
+            gappsWrapperArgs+=(--prefix VK_ADD_DRIVER_FILES : "${pkgs.addDriverRunpath.driverLink}/share/vulkan/icd.d")
+          '';
+        });
         flags = [
           "--force-dark-mode"
           "--enable-features=ForceEnableWebGpuInterop"

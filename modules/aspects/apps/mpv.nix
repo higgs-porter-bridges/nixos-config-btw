@@ -1,24 +1,17 @@
-{ inputs, ... }:
-
 {
   flake.modules.nixos.mpv =
     {
-      config,
       pkgs,
       lib,
       theme,
+      wrap,
       ...
     }:
     {
       hardware.graphics.enable = true;
 
       environment.systemPackages = [
-        (inputs.wrappers.wrapperModules.mpv.apply {
-          inherit pkgs;
-          imports = [
-            (config.local.wrappers.mpv or { })
-          ];
-
+        (wrap "mpv" {
           scripts = [ pkgs.mpvScripts.mpris ];
 
           patchHook = ''
@@ -53,8 +46,7 @@
             slang = "enm,en,eng,de,deu,ger";
             alang = "ja,jp,jpn,en,eng,de,deu,ger";
           };
-
-        }).wrapper
+        })
       ];
     };
 }

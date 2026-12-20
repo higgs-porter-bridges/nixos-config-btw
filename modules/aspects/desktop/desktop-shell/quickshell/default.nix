@@ -33,13 +33,14 @@ in
       config,
       pkgs,
       lib,
+      system,
       theme,
       ...
     }:
     let
       shell =
         if theme.colors == defaultColors then
-          flakeConfig.flake.packages.${pkgs.stdenv.hostPlatform.system}.quickshell
+          flakeConfig.flake.packages.${system}.quickshell
         else
           mkQuickshell {
             inherit pkgs;

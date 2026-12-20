@@ -1,14 +1,13 @@
-{ inputs, ... }:
-
 {
   flake.modules.nixos.zathura =
-    { pkgs, theme, ... }:
-
-    let
-      wrappedZathura =
-        (inputs.wrappers.wrapperModules.zathura.apply {
-          inherit pkgs;
-
+    {
+      theme,
+      wrap,
+      ...
+    }:
+    {
+      environment.systemPackages = [
+        (wrap "zathura" {
           settings = with theme.colors; {
             adjust-open = "best-fit";
             pages-per-row = 1;
@@ -56,12 +55,7 @@
             "f" = "toggle_fullscreen";
             "[fullscreen] f" = "toggle_fullscreen";
           };
-
-        }).wrapper;
-    in
-    {
-      environment.systemPackages = [
-        wrappedZathura
+        })
       ];
     };
 }

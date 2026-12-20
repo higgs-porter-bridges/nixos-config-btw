@@ -1,22 +1,16 @@
-{ inputs, ... }:
-
 {
   flake.modules.nixos.ghostty =
     {
-      config,
       pkgs,
       theme,
+      wrap,
       ...
     }:
+    {
+      fonts.packages = [ pkgs.nerd-fonts.hasklug ];
 
-    let
-      ghostty =
-        (inputs.wrappers.wrapperModules.ghostty.apply {
-          inherit pkgs;
-          imports = [
-            (config.local.wrappers.ghostty or { })
-          ];
-
+      environment.systemPackages = [
+        (wrap "ghostty" {
           settings = {
             theme = theme.ghostty;
             background-opacity = 0.65;
@@ -26,14 +20,7 @@
             window-padding-x = 20;
             window-padding-y = 20;
           };
-
-        }).wrapper;
-    in
-    {
-      fonts.packages = [ pkgs.nerd-fonts.hasklug ];
-
-      environment.systemPackages = [
-        ghostty
+        })
       ];
     };
 }

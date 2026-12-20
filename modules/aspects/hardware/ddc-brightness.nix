@@ -7,12 +7,12 @@
   };
 
   flake.modules.nixos.ddc-brightness =
-    { pkgs, ... }:
+    { system, ... }:
     {
       hardware.i2c.enable = true;
 
       environment.systemPackages = [
-        inputs.raito.packages.${pkgs.stdenv.hostPlatform.system}.default
+        inputs.raito.packages.${system}.default
       ];
 
       local.wrappers.niri.settings.binds = {
