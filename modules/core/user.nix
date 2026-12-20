@@ -1,31 +1,33 @@
+{ inputs, ... }:
+
 {
   flake.modules.nixos.core-user =
     {
       config,
       lib,
-      pkgs,
       ...
     }:
     let
       user = config.local.user;
       homeDir = user.home;
-      userDirs = {
-        XDG_DESKTOP_DIR = "${homeDir}/user/xdg/desktop/";
-        XDG_DOCUMENTS_DIR = "${homeDir}/user/docs/";
-        XDG_DOWNLOAD_DIR = "${homeDir}/user/dl/";
-        XDG_MUSIC_DIR = "${homeDir}/user/media/music/";
-        XDG_PICTURES_DIR = "${homeDir}/user/media/pics/";
-        XDG_PROJECTS_DIR = "${homeDir}/user/xdg/projects/";
-        XDG_PUBLICSHARE_DIR = "${homeDir}/user/xdg/public/";
-        XDG_TEMPLATES_DIR = "${homeDir}/user/xdg/templates/";
-        XDG_VIDEOS_DIR = "${homeDir}/user/media/vids/";
+      userDirRelPaths = {
+        XDG_DESKTOP_DIR = "user/xdg/desktop";
+        XDG_DOCUMENTS_DIR = "user/docs";
+        XDG_DOWNLOAD_DIR = "user/dl";
+        XDG_MUSIC_DIR = "user/media/music";
+        XDG_PICTURES_DIR = "user/media/pics";
+        XDG_PROJECTS_DIR = "user/xdg/projects";
+        XDG_PUBLICSHARE_DIR = "user/xdg/public";
+        XDG_TEMPLATES_DIR = "user/xdg/templates";
+        XDG_VIDEOS_DIR = "user/media/vids";
       };
-      userDirsFile = pkgs.writeText "user-dirs.dirs" (
-        lib.generators.toKeyValue { } (lib.mapAttrs (_: path: ''"${path}"'') userDirs)
-      );
-      userDirsConf = pkgs.writeText "user-dirs.conf" "enabled=False\n";
+      userDirs = lib.mapAttrs (_: rel: "${homeDir}/${rel}/") userDirRelPaths;
     in
     {
+      imports = [
+        inputs.hjem.nixosModules.default
+      ];
+
       options.local.user = {
         name = lib.mkOption {
           type = lib.types.str;
@@ -75,12 +77,22 @@
           ];
         };
 
-        systemd.user.tmpfiles.users.${user.name}.rules = [
-          "d %h/.config 0755 - - -"
-          "L+ %h/.config/user-dirs.dirs - - - - ${userDirsFile}"
-          "L+ %h/.config/user-dirs.conf - - - - ${userDirsConf}"
-        ]
-        ++ map (path: "d ${path} 0755 - - -") (lib.attrValues userDirs);
+        hjem = {
+          clobberByDefault = true;
+          users.${user.name} = {
+            enable = true;
+            files = lib.genAttrs (lib.attrValues userDirRelPaths) (_: {
+              type = "directory";
+              permissions = "0755";
+            });
+            xdg.config.files = {
+              "user-dirs.dirs".text = lib.generators.toKeyValue { } (
+                lib.mapAttrs (_: path: ''"${path}"'') userDirs
+              );
+              "user-dirs.conf".text = "enabled=False\n";
+            };
+          };
+        };
 
         environment.variables = userDirs // {
           NH_FLAKE = user.flakeDir;
