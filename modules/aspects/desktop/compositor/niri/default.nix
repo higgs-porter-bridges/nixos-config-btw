@@ -92,6 +92,7 @@
             after = [ "graphical-session.target" ];
             partOf = [ "graphical-session.target" ];
             wantedBy = [ "graphical-session.target" ];
+            path = [ pkgs.awww ];
             unitConfig = {
               StartLimitIntervalSec = 60;
               StartLimitBurst = 5;
@@ -106,9 +107,15 @@
 
           awww-wallpaper = {
             description = "Apply Niri desktop wallpaper via awww";
-            after = [ "awww-daemon.service" ];
+            after = [
+              "graphical-session.target"
+              "awww-daemon.service"
+            ];
             requires = [ "awww-daemon.service" ];
-            partOf = [ "graphical-session.target" ];
+            partOf = [
+              "graphical-session.target"
+              "awww-daemon.service"
+            ];
             wantedBy = [ "graphical-session.target" ];
             restartTriggers = [ wallpaper ];
             serviceConfig = {
