@@ -78,6 +78,10 @@ in
         after = [ "graphical-session.target" ];
         partOf = [ "graphical-session.target" ];
         wantedBy = [ "graphical-session.target" ];
+        # Inherit the graphical session PATH imported by niri-session instead of
+        # NixOS's minimal defaultPath so AppLauncher, shell commands, and raito
+        # can resolve binaries on the user's PATH.
+        enableDefaultPath = false;
         unitConfig = {
           StartLimitIntervalSec = 60;
           StartLimitBurst = 5;
