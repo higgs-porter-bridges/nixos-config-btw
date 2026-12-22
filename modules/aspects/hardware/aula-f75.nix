@@ -21,6 +21,11 @@
           batteryLight = false;
         };
       };
+
+      cava = {
+        enable = true;
+        theme = "fire";
+      };
     };
   };
 }
