@@ -18,6 +18,7 @@
 
       amd-cpu
       amd-gpu
+      aula-f75
       ddc-brightness
       logi-lift
     ];
