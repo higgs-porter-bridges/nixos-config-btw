@@ -162,6 +162,26 @@
         "type": "github"
       }
     },
+    "dotmatrix": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797968232,
+        "narHash": "sha256-XIPEbMHefeALD8shF7toI+BwRxfzs7k1hCXeXKfTsEE=",
+        "owner": "higgs-porter-bridges",
+        "repo": "font_DotMatrix",
+        "rev": "410eea7d6de1fbaac467268d06d17cdfd4e931c4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "higgs-porter-bridges",
+        "repo": "font_DotMatrix",
+        "type": "github"
+      }
+    },
     "fenix": {
       "inputs": {
         "nixpkgs": [
@@ -779,6 +799,7 @@
         "den": "den",
         "determinate": "determinate",
         "disko": "disko",
+        "dotmatrix": "dotmatrix",
         "flake-file": "flake-file",
         "flake-parts": "flake-parts_2",
         "helium-browser": "helium-browser",
