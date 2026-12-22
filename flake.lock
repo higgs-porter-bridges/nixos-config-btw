@@ -10,11 +10,11 @@
         "utils": "utils_3"
       },
       "locked": {
-        "lastModified": 1797898828,
-        "narHash": "sha256-bLWNdI2T9nTNp51UfH5NSsCakt2Dwcb+iURKdHq8xd4=",
+        "lastModified": 1797900586,
+        "narHash": "sha256-bLsOhpojRAse7EWwHeZ5YrmBGyzikahd1Cbtw3/oATg=",
         "owner": "higgs-porter-bridges",
         "repo": "aula-f75-vial",
-        "rev": "e7d6082efe7812eb0ea9e029d89ed5b52e706dc9",
+        "rev": "0d4ceae98284f36fde826560e0ab0e1dfbb1dc66",
         "type": "github"
       },
       "original": {

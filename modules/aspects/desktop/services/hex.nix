@@ -37,8 +37,10 @@
 
       hex = wrapCustom "hex" hexWrapper {
         settings = {
-          "transcription.model" = "cohere_transcribe_2_nano";
+          "transcription.model" = "parakeet_unified_en";
           "labs.live_typing" = true;
+          "labs.live_text" = true;
+          "labs.faster_live_text" = true;
           "labs.unload_idle" = true;
           "labs.unload_idle_minutes" = 5;
           release_microphone_while_idle = true;
