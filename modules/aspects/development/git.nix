@@ -142,6 +142,7 @@
             {
               environment.systemPackages = [
                 pkgs.delta
+                pkgs.gh
                 pkgs.lumen
                 git
                 lazygit
