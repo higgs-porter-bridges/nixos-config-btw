@@ -20,6 +20,26 @@
           capsLockLight = false;
           batteryLight = false;
         };
+
+        # Knob press (0,14): tap toggles brightness layer (2), hold mutes audio
+        keymap."0"."0,14" = "TD(0)";
+
+        tapDance."0" = {
+          onTap = "TG(2)";
+          onHold = "KC_MUTE";
+          tappingTerm = 200;
+        };
+
+        encoders = {
+          "0" = {
+            ccw = "KC_VOLD";
+            cw = "KC_VOLU";
+          };
+          "2" = {
+            ccw = "KC_BRID";
+            cw = "KC_BRIU";
+          };
+        };
       };
 
       cava = {
