@@ -13,6 +13,7 @@
     niri
     quickshell
     spotify
+    stashd
     zathura
   ];
 }
