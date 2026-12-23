@@ -964,13 +964,17 @@
         ]
       },
       "locked": {
-        "narHash": "sha256-ML3Wi5fWaCBr3Ofb9+/pOLHW0VhjNI9XgPAG6OGxc7U=",
-        "path": "/home/jx/code/misc/stashd",
-        "type": "path"
+        "lastModified": 1797985931,
+        "narHash": "sha256-kBRbRshpk6mKP+u+cuAt8HdGoDxCHuzZO3/m1FauCu0=",
+        "owner": "higgs-porter-bridges",
+        "repo": "stashd",
+        "rev": "d3ac0ffb79d54dbd7869d74bec947adfcedbae54",
+        "type": "github"
       },
       "original": {
-        "path": "/home/jx/code/misc/stashd",
-        "type": "path"
+        "owner": "higgs-porter-bridges",
+        "repo": "stashd",
+        "type": "github"
       }
     },
     "steam-config-nix": {
