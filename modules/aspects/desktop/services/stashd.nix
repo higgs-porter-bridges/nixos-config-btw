@@ -2,7 +2,7 @@
 
 {
   flake-file.inputs.stashd = {
-    url = "github:higgs-porter-bridges/stashd";
+    url = "github:d7omdev/stashd";
     inputs.nixpkgs.follows = "nixpkgs";
   };
 

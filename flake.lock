@@ -389,11 +389,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797980396,
-        "narHash": "sha256-cXIIFCVe37cu87oGiMlFUE3fw3PrevS16ApewL+x1qs=",
+        "lastModified": 1798044058,
+        "narHash": "sha256-4WhJBCsHrFviEgxFN8v64ixT5byb8lu2nQmFbCsXqSs=",
         "owner": "anomalyco",
         "repo": "hex",
-        "rev": "6c816951f4766b8b64ca67c2c3688c5f24afdd53",
+        "rev": "b7af20697daac2fc0c1f13c67afeed2b50b9db53",
         "type": "github"
       },
       "original": {
@@ -466,11 +466,11 @@
         "systems": "systems_4"
       },
       "locked": {
-        "lastModified": 1797975746,
-        "narHash": "sha256-7DqjXdlPtGwW09fPJR/hLtpZmwgm03xjD84WLHmoa7Q=",
+        "lastModified": 1798005845,
+        "narHash": "sha256-rIsZCNtX69UwUtzWCSPoAKdZxHiAnJx0MHiueylEz7o=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "e65d872d22b361e66b43e634acff8b1dc069a2e0",
+        "rev": "e5e483bbf77175d7f71e3e656021c6644bd2f774",
         "type": "github"
       },
       "original": {
@@ -964,15 +964,15 @@
         ]
       },
       "locked": {
-        "lastModified": 1797985931,
-        "narHash": "sha256-kBRbRshpk6mKP+u+cuAt8HdGoDxCHuzZO3/m1FauCu0=",
-        "owner": "higgs-porter-bridges",
+        "lastModified": 1798029350,
+        "narHash": "sha256-4BSLCaEV9Tlkr6EMxV3IBhGjQjIy53r9sXUlZKY8U+s=",
+        "owner": "d7omdev",
         "repo": "stashd",
-        "rev": "d3ac0ffb79d54dbd7869d74bec947adfcedbae54",
+        "rev": "139080622b3f0610bd4715f893432bf8f563ac67",
         "type": "github"
       },
       "original": {
-        "owner": "higgs-porter-bridges",
+        "owner": "d7omdev",
         "repo": "stashd",
         "type": "github"
       }
