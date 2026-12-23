@@ -57,7 +57,7 @@ Item {
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
             height: 20
             radius: Theme.radiusMd - 2
-            color: Qt.alpha(Theme.surface, card.standalone ? 0.45 : 0.34)
+            color: Qt.alpha(Theme.surface, card.standalone ? 0.30 : 0.22)
             border.width: 1
             border.color: Theme.glassSubtleBorder
         }
@@ -73,7 +73,7 @@ Item {
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
             height: 20
             radius: Theme.radiusMd
-            color: Qt.alpha(Theme.surface, card.standalone ? 0.56 : 0.44)
+            color: Qt.alpha(Theme.surface, card.standalone ? 0.38 : 0.28)
             border.width: 1
             border.color: Theme.glassSubtleBorder
         }
@@ -90,6 +90,7 @@ Item {
 
     PanelSurface {
         id: surface
+        showRim: card.standalone
         anchors { top: parent.top; left: parent.left; right: parent.right }
         implicitHeight: Math.max(60, content.implicitHeight + 22)
         height: implicitHeight
@@ -100,8 +101,8 @@ Item {
                     ? Theme.glassHover : Theme.glassBackground
             }
             return hover.hovered
-                ? Qt.alpha(Theme.surface, 0.72)
-                : Qt.alpha(Theme.surface, 0.50)
+                ? Theme.glassHover
+                : Theme.glassSurface
         }
         border.color: card.entry.critical ? Qt.alpha(Theme.warning, 0.62)
                     : card.standalone ? Theme.glassBorder

@@ -10,6 +10,7 @@ Singleton {
     property var activeByOutput: ({})
     property var windowByWorkspace: ({})
     property var occupiedWorkspaces: ({})
+    property var workspaceWindowCounts: ({})
     property var urgentWorkspaces: ({})
     property var windowTitles: ({})
     property var windowWorkspaces: ({})
@@ -75,22 +76,33 @@ Singleton {
 
     function recomputeOccupied(winWsMap, wsList, wsWinMap) {
         const occ = {}
+        const counts = {}
         for (const key in winWsMap) {
             const wsId = winWsMap[key]
-            if (wsId !== null && wsId !== undefined) occ[wsId] = true
+            if (wsId !== null && wsId !== undefined) {
+                occ[wsId] = true
+                counts[wsId] = (counts[wsId] || 0) + 1
+            }
         }
         if (wsWinMap) {
             for (const wsKey in wsWinMap) {
                 const activeWin = wsWinMap[wsKey]
-                if (activeWin !== null && activeWin !== undefined) occ[wsKey] = true
+                if (activeWin !== null && activeWin !== undefined) {
+                    occ[wsKey] = true
+                    if (!counts[wsKey]) counts[wsKey] = 1
+                }
             }
         }
         if (wsList) {
             for (const ws of wsList) {
-                if (ws.active_window_id !== null && ws.active_window_id !== undefined) occ[ws.id] = true
+                if (ws.active_window_id !== null && ws.active_window_id !== undefined) {
+                    occ[ws.id] = true
+                    if (!counts[ws.id]) counts[ws.id] = 1
+                }
             }
         }
         occupiedWorkspaces = occ
+        workspaceWindowCounts = counts
     }
 
     function update(event) {

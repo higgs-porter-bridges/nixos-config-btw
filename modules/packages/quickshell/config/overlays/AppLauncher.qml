@@ -12,6 +12,7 @@ PanelWindow {
     id: launcher
 
     property bool open: false
+    property real enterProgress: 0
     property bool browseAll: false
     property var frecency: ({})
     property var shellHistory: []
@@ -439,6 +440,26 @@ PanelWindow {
         }
     }
 
+    NumberAnimation {
+        id: enterAnim
+        target: launcher
+        property: "enterProgress"
+        from: 0
+        to: 1
+        duration: 130
+        easing.type: Easing.OutCubic
+    }
+
+    onOpenChanged: {
+        if (open) {
+            enterProgress = 0
+            enterAnim.restart()
+        } else {
+            enterAnim.stop()
+            enterProgress = 0
+        }
+    }
+
     Item {
         id: cardWrap
         readonly property real baseY: Math.max(8, Math.min(launcher.height * 0.24, (launcher.height - card.fieldHeight) / 2))
@@ -446,6 +467,7 @@ PanelWindow {
         width: Math.min(640, launcher.width - 32)
         y: baseY
         height: card.height
+        opacity: 0.35 + 0.65 * launcher.enterProgress
 
         RectangularShadow {
             anchors.fill: card
@@ -911,7 +933,7 @@ PanelWindow {
                     visible: list.hasScrollbar && !list.atYBeginning
                     enabled: false
                     gradient: Gradient {
-                        GradientStop { position: 0.0; color: Qt.alpha(Theme.background, 0.72) }
+                        GradientStop { position: 0.0; color: Qt.alpha(Theme.background, 0.50) }
                         GradientStop { position: 1.0; color: "transparent" }
                     }
                 }
@@ -924,7 +946,7 @@ PanelWindow {
                     enabled: false
                     gradient: Gradient {
                         GradientStop { position: 0.0; color: "transparent" }
-                        GradientStop { position: 1.0; color: Qt.alpha(Theme.background, 0.72) }
+                        GradientStop { position: 1.0; color: Qt.alpha(Theme.background, 0.50) }
                     }
                 }
             }

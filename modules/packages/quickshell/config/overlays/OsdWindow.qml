@@ -10,6 +10,7 @@ PanelWindow {
     id: osd
 
     property bool open: false
+    property real enterProgress: 0
     property string kind: "volume"
     property real fraction: 0
     property bool isMuted: false
@@ -63,8 +64,29 @@ PanelWindow {
         }
     }
 
+    NumberAnimation {
+        id: enterAnim
+        target: osd
+        property: "enterProgress"
+        from: 0
+        to: 1
+        duration: 110
+        easing.type: Easing.OutCubic
+    }
+
+    onOpenChanged: {
+        if (open) {
+            enterProgress = 0
+            enterAnim.restart()
+        } else {
+            enterAnim.stop()
+            enterProgress = 0
+        }
+    }
+
     Item {
         anchors.fill: parent
+        opacity: 0.35 + 0.65 * osd.enterProgress
 
         RectangularShadow {
             anchors.fill: pill

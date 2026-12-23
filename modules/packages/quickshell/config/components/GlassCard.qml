@@ -3,7 +3,7 @@ import "../services"
 
 Rectangle {
     radius: Theme.radiusMd
-    color: Qt.alpha(Theme.surface, 0.52)
+    color: Theme.glassSurface
     border.width: 1
     border.color: Theme.glassSubtleBorder
 }

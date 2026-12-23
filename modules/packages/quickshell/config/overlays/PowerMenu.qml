@@ -10,10 +10,31 @@ PanelWindow {
     id: power
 
     property bool open: false
+    property real enterProgress: 0
     property int selectedIndex: 0
     property string pendingActionId: ""
 
     signal suspendRequested()
+
+    NumberAnimation {
+        id: enterAnim
+        target: power
+        property: "enterProgress"
+        from: 0
+        to: 1
+        duration: 140
+        easing.type: Easing.OutCubic
+    }
+
+    onOpenChanged: {
+        if (open) {
+            enterProgress = 0
+            enterAnim.restart()
+        } else {
+            enterAnim.stop()
+            enterProgress = 0
+        }
+    }
 
     readonly property var actions: [
         { id: "suspend", label: "Suspend", symbol: "bedtime", key: "S", danger: false, confirm: false },
@@ -58,10 +79,39 @@ PanelWindow {
     WlrLayershell.namespace: "quickshell-power-menu"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-    BackgroundEffect.blurRegion: Region { item: card; radius: card.radius }
+    BackgroundEffect.blurRegion: Region { item: scrim }
 
-    // Subtle dim scrim
+    // Blur and dim secondary monitors while the power menu is open
+    Variants {
+        model: Quickshell.screens
+        PanelWindow {
+            required property var modelData
+            screen: modelData
+            visible: power.open && !!power.screen && modelData !== power.screen
+            color: "transparent"
+            anchors { top: true; bottom: true; left: true; right: true }
+            exclusionMode: ExclusionMode.Ignore
+            WlrLayershell.namespace: "quickshell-power-menu"
+            WlrLayershell.layer: WlrLayer.Overlay
+            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+            BackgroundEffect.blurRegion: Region { item: otherScrim }
+
+            Rectangle {
+                id: otherScrim
+                anchors.fill: parent
+                color: Qt.alpha(Theme.bg0, 0.28)
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                onClicked: power.close()
+            }
+        }
+    }
+
+    // Dimmed blurred backdrop scrim
     Rectangle {
+        id: scrim
         anchors.fill: parent
         color: Qt.alpha(Theme.bg0, 0.28)
     }
@@ -123,8 +173,11 @@ PanelWindow {
 
         Item {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: (1 - power.enterProgress) * 8
             width: card.implicitWidth
             height: card.implicitHeight
+            scale: 0.96 + 0.04 * power.enterProgress
+            opacity: power.enterProgress
 
             RectangularShadow {
                 anchors.fill: card
@@ -136,16 +189,25 @@ PanelWindow {
 
             PanelSurface {
                 id: card
+                anchors.fill: parent
                 radius: Theme.radiusXl
-                implicitWidth: layout.implicitWidth + 28
+                implicitWidth: tilesRow.implicitWidth + 28
                 implicitHeight: layout.implicitHeight + 24
 
                 ColumnLayout {
                     id: layout
-                    anchors.centerIn: parent
+                    anchors {
+                        fill: parent
+                        leftMargin: 14
+                        rightMargin: 14
+                        topMargin: 12
+                        bottomMargin: 12
+                    }
                     spacing: 12
 
                     Row {
+                        id: tilesRow
+                        Layout.alignment: Qt.AlignHCenter
                         spacing: 10
 
                         Repeater {
@@ -167,7 +229,7 @@ PanelWindow {
                                             ? Qt.alpha(Theme.danger, 0.16)
                                             : Qt.alpha(Theme.accent, 0.18)
                                     }
-                                    return Qt.alpha(Theme.surface, 0.52)
+                                    return Theme.glassSurface
                                 }
                                 border.width: 1
                                 border.color: {
@@ -238,13 +300,14 @@ PanelWindow {
                     }
 
                     BarText {
-                        Layout.alignment: Qt.AlignHCenter
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignHCenter
                         font.pixelSize: 11
                         font.weight: Font.Medium
                         color: power.pendingActionId.length > 0 ? Theme.danger : Theme.muted
                         text: {
-                            if (power.pendingActionId === "reboot") return "Press Enter or click Reboot again to confirm · Esc to cancel"
-                            if (power.pendingActionId === "poweroff") return "Press Enter or click Power Off again to confirm · Esc to cancel"
+                            if (power.pendingActionId === "reboot") return "Reboot? Enter, R, or click · Esc to cancel"
+                            if (power.pendingActionId === "poweroff") return "Power off? Enter, P, or click · Esc to cancel"
                             return "Use arrows or S / R / P · Esc to close"
                         }
                     }

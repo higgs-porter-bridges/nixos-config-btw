@@ -68,13 +68,27 @@ layer-rule {
     match namespace="^quickshell-status-bar$"
     background-effect {
         blur true
+        xray false
+    }
+    popups {
+        background-effect {
+            xray false
+        }
     }
 }
 
 layer-rule {
-    match namespace="^quickshell-(app-launcher|audio-mixer|notifications|notification-center|control-center|osd|power-menu|polkit)$"
+    match namespace="^quickshell-(app-launcher|audio-mixer|notifications|notification-center|control-center|osd|polkit)$"
     background-effect {
         xray false
+    }
+}
+
+layer-rule {
+    match namespace="^quickshell-power-menu$"
+    background-effect {
+        xray false
+        saturation 0.6
     }
 }
 
@@ -82,6 +96,7 @@ window-rule {
     match app-id=r#"^com\.mitchellh\.ghostty$"#
     background-effect {
         blur true
+        xray false
     }
 }
 

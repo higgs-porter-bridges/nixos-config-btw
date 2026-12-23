@@ -38,6 +38,27 @@ Scope {
         id: dialog
 
         property alias forceFocusTimer: focusTimer
+        property real enterProgress: 0
+
+        NumberAnimation {
+            id: enterAnim
+            target: dialog
+            property: "enterProgress"
+            from: 0
+            to: 1
+            duration: 130
+            easing.type: Easing.OutCubic
+        }
+
+        onVisibleChanged: {
+            if (visible) {
+                enterProgress = 0
+                enterAnim.restart()
+            } else {
+                enterAnim.stop()
+                enterProgress = 0
+            }
+        }
 
         function submit() {
             if (!root.flow || !root.flow.isResponseRequired) return
@@ -82,6 +103,7 @@ Scope {
             anchors.centerIn: parent
             width: Math.min(420, dialog.width - 32)
             height: card.height
+            opacity: 0.35 + 0.65 * dialog.enterProgress
 
             RectangularShadow {
                 anchors.fill: card
@@ -159,7 +181,7 @@ Scope {
                         Layout.fillWidth: true
                         implicitHeight: 42
                         radius: Theme.radiusMd
-                        color: Qt.alpha(Theme.surface, 0.65)
+                        color: Qt.alpha(Theme.surface, 0.45)
                         border.width: 1
                         border.color: (root.flow?.failed || root.flow?.supplementaryIsError)
                             ? Qt.alpha(Theme.danger, 0.65)

@@ -73,7 +73,7 @@ DrawerOverlay {
                         readonly property bool active: !!panel.netDevice?.connected
                         color: (panel.isWireless && netHover.hovered)
                             ? Qt.alpha(active ? Theme.accent : Theme.fg0, active ? 0.24 : 0.14)
-                            : Qt.alpha(active ? Theme.accent : Theme.surface, active ? 0.16 : 0.55)
+                            : Qt.alpha(active ? Theme.accent : Theme.surface, active ? 0.16 : Theme.glassElevatedAlpha)
                         border.width: 1
                         border.color: active ? Qt.alpha(Theme.accent, 0.38) : Theme.glassSubtleBorder
 
@@ -142,7 +142,7 @@ DrawerOverlay {
                         readonly property bool active: Notifications.dnd
                         color: dndHover.hovered
                             ? Qt.alpha(active ? Theme.magenta : Theme.fg0, active ? 0.26 : 0.14)
-                            : Qt.alpha(active ? Theme.magenta : Theme.surface, active ? 0.18 : 0.55)
+                            : Qt.alpha(active ? Theme.magenta : Theme.surface, active ? 0.18 : Theme.glassElevatedAlpha)
                         border.width: 1
                         border.color: active ? Qt.alpha(Theme.magenta, 0.42) : Theme.glassSubtleBorder
 

@@ -13,7 +13,7 @@
         (wrap "ghostty" {
           settings = {
             theme = theme.ghostty;
-            background-opacity = 0.65;
+            background-opacity = 0.42;
             confirm-close-surface = false;
             font-family = "Hasklug Nerd Font";
             quit-after-last-window-closed = false;

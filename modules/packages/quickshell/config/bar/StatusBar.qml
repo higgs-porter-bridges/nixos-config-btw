@@ -127,13 +127,18 @@ PanelWindow {
                 onTooltipHoverChanged: (t, txt, h) => bar.handleTooltip(t, txt, h)
             }
 
-            // Workspaces capsule (clean borderless active pill + subtle occupied dot)
+            // Workspaces capsule (sliding active pill + subtle window-count pips)
             Rectangle {
                 id: workspaceCapsule
+                readonly property var screenWorkspaces: Niri.workspaces.filter(w => w.output === bar.screenName)
+                readonly property int activeIndex: screenWorkspaces.findIndex(w => w.id === bar.activeWorkspace)
+                readonly property bool activeUrgent: activeIndex >= 0
+                    && !!Niri.urgentWorkspaces[screenWorkspaces[activeIndex]?.id]
+
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: 30
                 height: workspaceCol.implicitHeight + 6
-                visible: workspaceRepeater.count > 0
+                visible: screenWorkspaces.length > 0
                 radius: Theme.radiusSm
                 color: Theme.glassCapsule
                 border.width: 1
@@ -144,10 +149,37 @@ PanelWindow {
                     NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic }
                 }
 
+                // Single sliding active indicator pill
+                Rectangle {
+                    id: activeWorkspacePill
+                    visible: workspaceCapsule.activeIndex >= 0
+                    x: 3
+                    y: 4 + Math.max(0, workspaceCapsule.activeIndex) * 26
+                    width: 24
+                    height: 22
+                    radius: 6
+                    color: workspaceCapsule.activeUrgent
+                        ? Qt.alpha(Theme.warning, 0.26)
+                        : Qt.alpha(Theme.accent, 0.22)
+                    border.width: 1
+                    border.color: workspaceCapsule.activeUrgent
+                        ? Qt.alpha(Theme.warning, 0.46)
+                        : Qt.alpha(Theme.accent, 0.36)
+
+                    Behavior on y {
+                        NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic }
+                    }
+                    Behavior on color {
+                        ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }
+                    }
+                    Behavior on border.color {
+                        ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }
+                    }
+                }
+
                 Column {
                     id: workspaceCol
-                    anchors.centerIn: parent
-                    width: parent.width
+                    anchors { top: parent.top; topMargin: 3; left: parent.left; right: parent.right }
                     spacing: 2
 
                     WheelHandler {
@@ -159,17 +191,20 @@ PanelWindow {
 
                     Repeater {
                         id: workspaceRepeater
-                        model: Niri.workspaces.filter(w => w.output === bar.screenName)
+                        model: workspaceCapsule.screenWorkspaces
                         delegate: Item {
                             id: wsItem
                             required property var modelData
                             readonly property bool active: modelData.id === bar.activeWorkspace
                             readonly property bool occupied: !!Niri.occupiedWorkspaces[modelData.id]
+                            readonly property int windowCount: Niri.workspaceWindowCounts[modelData.id] ?? (occupied ? 1 : 0)
+                            readonly property int pipCount: Math.min(windowCount, 4)
                             readonly property bool urgent: !!Niri.urgentWorkspaces[modelData.id]
                             readonly property string activeTitle: Niri.workspaceActiveTitle(modelData.id)
                             readonly property string tooltipLabel: {
                                 const base = modelData.name ? modelData.name : ("Workspace " + modelData.idx)
-                                return activeTitle ? (base + " · " + activeTitle) : base
+                                const countPart = windowCount > 1 ? (" (" + windowCount + ")") : ""
+                                return activeTitle ? (base + countPart + " · " + activeTitle) : (base + countPart)
                             }
 
                             width: workspaceCol.width
@@ -193,15 +228,15 @@ PanelWindow {
                                 onTapped: Niri.focusWorkspace(wsItem.modelData.id)
                             }
 
-                            // Clean single-layer pill (no nested border)
+                            // Hover / inactive-urgent backing pill (active pill slides behind)
                             Rectangle {
                                 anchors.centerIn: parent
                                 width: 24
                                 height: 22
                                 radius: 6
                                 color: {
+                                    if (wsItem.active) return "transparent"
                                     if (wsItem.urgent) return Qt.alpha(Theme.warning, 0.24)
-                                    if (wsItem.active) return Qt.alpha(Theme.accent, 0.22)
                                     if (wsHover.hovered) return Qt.alpha(Theme.fg0, 0.09)
                                     return "transparent"
                                 }
@@ -213,7 +248,7 @@ PanelWindow {
 
                             BarText {
                                 anchors.centerIn: parent
-                                anchors.verticalCenterOffset: (!wsItem.active && wsItem.occupied) ? -2 : 0
+                                anchors.verticalCenterOffset: wsItem.pipCount > 0 ? -2.5 : 0
                                 font.pixelSize: 11
                                 font.weight: wsItem.active ? Font.Bold : Font.Medium
                                 font.features: ({ "tnum": 1 })
@@ -224,6 +259,9 @@ PanelWindow {
                                      : wsItem.occupied ? Theme.foreground
                                      : Theme.muted
 
+                                Behavior on anchors.verticalCenterOffset {
+                                    NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }
+                                }
                                 Behavior on color {
                                     ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }
                                 }
@@ -232,21 +270,36 @@ PanelWindow {
                                 }
                             }
 
-                            // Minimal dot below number for occupied inactive workspaces
-                            Rectangle {
+                            // Tiny window-count pips below workspace number
+                            Row {
                                 anchors {
                                     horizontalCenter: parent.horizontalCenter
                                     bottom: parent.bottom
-                                    bottomMargin: 1.5
+                                    bottomMargin: 3
                                 }
-                                width: 2.5
-                                height: 2.5
-                                radius: 1.25
-                                opacity: (!wsItem.active && wsItem.occupied) ? 0.72 : 0
-                                color: wsItem.urgent ? Theme.warning : Theme.secondary
+                                spacing: 2
+                                visible: wsItem.pipCount > 0
 
-                                Behavior on opacity {
-                                    NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }
+                                Repeater {
+                                    model: wsItem.pipCount
+                                    delegate: Rectangle {
+                                        required property int index
+                                        readonly property bool overflowCap: wsItem.windowCount > 4 && index === 3
+                                        width: overflowCap ? 4.5 : 2.5
+                                        height: 2.5
+                                        radius: 1.25
+                                        opacity: wsItem.active ? 0.92 : 0.68
+                                        color: wsItem.urgent ? Theme.warning
+                                             : wsItem.active ? Theme.accent
+                                             : Theme.secondary
+
+                                        Behavior on color {
+                                            ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }
+                                        }
+                                        Behavior on opacity {
+                                            NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }
+                                        }
+                                    }
                                 }
                             }
                         }

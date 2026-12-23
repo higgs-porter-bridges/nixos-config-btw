@@ -8,6 +8,7 @@ PanelWindow {
     id: drawer
 
     property bool open: false
+    property real enterProgress: 0
     property string namespace: "quickshell-drawer"
     property int preferredWidth: 344
     property int minWidth: 280
@@ -52,12 +53,33 @@ PanelWindow {
         }
     }
 
+    NumberAnimation {
+        id: enterAnim
+        target: drawer
+        property: "enterProgress"
+        from: 0
+        to: 1
+        duration: 140
+        easing.type: Easing.OutCubic
+    }
+
+    onOpenChanged: {
+        if (open) {
+            enterProgress = 0
+            enterAnim.restart()
+        } else {
+            enterAnim.stop()
+            enterProgress = 0
+        }
+    }
+
     Item {
         x: Theme.barOuterWidth + Theme.barMargin
         anchors.bottom: parent.bottom
         anchors.bottomMargin: Theme.barMargin
         width: Math.min(drawer.preferredWidth, Math.max(drawer.minWidth, drawer.width - Theme.barOuterWidth - Theme.barMargin * 2))
         height: sheet.height
+        opacity: 0.35 + 0.65 * drawer.enterProgress
 
         RectangularShadow {
             anchors.fill: sheet
