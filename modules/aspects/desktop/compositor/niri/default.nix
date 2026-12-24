@@ -45,6 +45,16 @@
         };
       in
       {
+        themix.targets = {
+          cursor.enable = true;
+          gtk.enable = true;
+          qt.enable = true;
+          niri = {
+            enable = true;
+            mode = "wrapper";
+          };
+        };
+
         programs.niri = {
           enable = true;
           package = niri;
@@ -75,7 +85,6 @@
         environment = {
           systemPackages = with pkgs; [
             awww
-            bibata-cursors
             wl-clipboard-rs
             xwayland-satellite
           ];
@@ -124,25 +133,6 @@
               ExecStart = lib.getExe applyWallpaper;
             };
           };
-        };
-      };
-
-    hjem =
-      { lib, ... }:
-      let
-        gtkSettings = lib.generators.toINI { } {
-          Settings = {
-            gtk-application-prefer-dark-theme = true;
-            gtk-cursor-theme-name = "Bibata-Modern-Ice";
-            gtk-cursor-theme-size = 24;
-            gtk-font-name = "Noto Sans 10";
-          };
-        };
-      in
-      {
-        xdg.config.files = {
-          "gtk-3.0/settings.ini".text = gtkSettings;
-          "gtk-4.0/settings.ini".text = gtkSettings;
         };
       };
   };

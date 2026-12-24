@@ -1,87 +1,73 @@
+{ inputs, ... }:
+
 let
   defaultColors = import ../packages/carbonfox.nix;
 in
 {
+  flake-file.inputs.themix = {
+    url = "github:higgs-porter-bridges/themix";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
+
   den.aspects.theme = {
     nixos =
-      { config, lib, ... }:
-      let
-        cfg = config.local.theme;
-        ansiNames = [
-          "black"
-          "red"
-          "green"
-          "yellow"
-          "blue"
-          "magenta"
-          "cyan"
-          "white"
-        ];
-        resolvedTheme = {
-          inherit (cfg)
-            name
-            ghostty
-            colors
-            bright
-            ;
-          # Spicetify and Limine expect hex without '#'.
-          raw = lib.mapAttrs (_: lib.removePrefix "#") cfg.colors;
-          ansi = map (name: cfg.colors.${name}) ansiNames;
-          ansiBright = map (name: cfg.bright.${name}) ansiNames;
-          inherit ansiNames;
-        };
-      in
+      { config, pkgs, ... }:
       {
-        options.local.theme = {
-          name = lib.mkOption {
-            type = lib.types.str;
-            default = "carbonfox";
-            description = "Active theme name.";
+        imports = [
+          inputs.themix.nixosModules.default
+        ];
+
+        themix = {
+          enable = true;
+          name = "carbonfox";
+          polarity = "dark";
+          colors = defaultColors;
+          bright = {
+            black = "#484848";
+            red = "#f16da6";
+            green = "#46c880";
+            yellow = "#2dc7c4";
+            blue = "#8cb6ff";
+            magenta = "#c8a5ff";
+            cyan = "#52bdff";
+            white = "#e4e4e5";
           };
 
-          ghostty = lib.mkOption {
-            type = lib.types.str;
-            default = "Carbonfox";
-            description = "Ghostty theme name.";
-          };
-
-          colors = lib.mkOption {
-            type = lib.types.attrsOf lib.types.str;
-            default = defaultColors;
-            description = "Semantic and base color palette.";
-          };
-
-          bright = lib.mkOption {
-            type = lib.types.attrsOf lib.types.str;
-            default = {
-              black = "#484848";
-              red = "#f16da6";
-              green = "#46c880";
-              yellow = "#2dc7c4";
-              blue = "#8cb6ff";
-              magenta = "#c8a5ff";
-              cyan = "#52bdff";
-              white = "#e4e4e5";
+          fonts = {
+            monospace = {
+              package = pkgs.nerd-fonts.hasklug;
+              name = "Hasklug Nerd Font";
             };
-            description = "Bright ANSI color palette.";
+            sansSerif = {
+              package = pkgs.noto-fonts;
+              name = "Noto Sans";
+              size = 10;
+            };
           };
 
-          resolved = lib.mkOption {
-            type = lib.types.attrsOf lib.types.anything;
-            readOnly = true;
-            internal = true;
-            default = resolvedTheme;
-            description = "Computed theme palette exposed to NixOS and hjem modules.";
+          cursor = {
+            package = pkgs.bibata-cursors;
+            name = "Bibata-Modern-Ice";
+            size = 24;
+          };
+
+          opacity.terminal = 0.42;
+
+          targets = {
+            console.enable = true;
+            fonts.enable = true;
           };
         };
 
-        config._module.args.theme = resolvedTheme;
+        local.wrappers = config.themix.wrapperModules;
+
+        _module.args.theme = config.themix.resolved;
       };
 
     hjem =
       { osConfig, ... }:
       {
-        _module.args.theme = osConfig.local.theme.resolved;
+        _module.args.theme = osConfig.themix.resolved;
       };
   };
 }

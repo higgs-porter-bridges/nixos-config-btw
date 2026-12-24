@@ -11,39 +11,22 @@
       config,
       inputs',
       lib,
-      theme,
       ...
     }:
     {
       imports = [ inputs.stashd.nixosModules.default ];
+
+      themix.targets.stashd.enable = true;
 
       services.stashd = {
         enable = true;
         package = inputs'.stashd.packages.stashd;
         compositorDecorations = true;
 
-        settings = {
-          theme = "dark";
-          accent_color = theme.colors.accent;
-        };
-
-        style = {
-          popup = {
-            opacity = 1.0;
-            shadow = false;
-            background = theme.colors.background;
-            radius = 10;
-          };
-
-          colors = {
-            background = theme.colors.background;
-            surface = theme.colors.surface;
-            surfaceAlt = theme.colors.hover;
-            well = theme.colors.bg0;
-            fg = theme.colors.foreground;
-            muted = theme.colors.muted;
-            border = theme.colors.border;
-          };
+        style.popup = {
+          opacity = 1.0;
+          shadow = false;
+          radius = 10;
         };
       };
 

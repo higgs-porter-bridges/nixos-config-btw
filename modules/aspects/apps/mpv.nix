@@ -4,12 +4,16 @@
       {
         pkgs,
         lib,
-        theme,
         wrap,
         ...
       }:
       {
         hardware.graphics.enable = true;
+
+        themix.targets.mpv = {
+          enable = true;
+          mode = "wrapper";
+        };
 
         environment.systemPackages = [
           (wrap "mpv" {
@@ -38,11 +42,6 @@
               cache = "yes";
               demuxer-max-bytes = "2G";
               demuxer-max-back-bytes = "1G";
-
-              osd-back-color = ''"${theme.colors.background}"'';
-              osd-border-color = ''"${theme.colors.background}"'';
-              osd-color = ''"${theme.colors.foreground}"'';
-              osd-shadow-color = ''"${theme.colors.background}"'';
 
               slang = "enm,en,eng,de,deu,ger";
               alang = "ja,jp,jpn,en,eng,de,deu,ger";

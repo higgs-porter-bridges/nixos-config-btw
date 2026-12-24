@@ -8,9 +8,9 @@
         {
           nixos =
             {
+              config,
               pkgs,
               lib,
-              theme,
               wrap,
               ...
             }:
@@ -20,23 +20,7 @@
                 gui = {
                   nerdFontsVersion = "3";
                   border = "rounded";
-                  theme = {
-                    activeBorderColor = [
-                      theme.colors.accent
-                      "bold"
-                    ];
-                    inactiveBorderColor = [ theme.colors.border ];
-                    searchingActiveBorderColor = [
-                      theme.colors.magenta
-                      "bold"
-                    ];
-                    optionsTextColor = [ theme.colors.accent ];
-                    selectedLineBgColor = [ theme.colors.selection ];
-                    cherryPickedCommitFgColor = [ theme.colors.accent ];
-                    cherryPickedCommitBgColor = [ theme.colors.surface ];
-                    unstagedChangesColor = [ theme.colors.red ];
-                    defaultFgColor = [ theme.colors.foreground ];
-                  };
+                  theme = config.themix.targets.lazygit.output.theme;
                 };
                 git.diffRenderers = [
                   {
@@ -140,6 +124,11 @@
               };
             in
             {
+              themix.targets.lazygit = {
+                enable = true;
+                mode = "none";
+              };
+
               environment.systemPackages = [
                 pkgs.delta
                 pkgs.gh

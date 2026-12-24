@@ -70,6 +70,10 @@
         nixpkgs.follows = "nixpkgs";
       };
     };
+    themix = {
+      url = "github:higgs-porter-bridges/themix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     wrappers = {
       url = "github:lassulus/wrappers";
       inputs.nixpkgs.follows = "nixpkgs";

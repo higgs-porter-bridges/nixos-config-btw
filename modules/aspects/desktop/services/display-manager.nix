@@ -2,6 +2,8 @@
   den.aspects.ly.nixos =
     { lib, ... }:
     {
+      themix.targets.ly.enable = true;
+
       services.displayManager = {
         enable = true;
         ly = {

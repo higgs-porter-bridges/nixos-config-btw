@@ -1,21 +1,16 @@
 {
   den.aspects.ghostty.nixos =
+    { wrap, ... }:
     {
-      pkgs,
-      theme,
-      wrap,
-      ...
-    }:
-    {
-      fonts.packages = [ pkgs.nerd-fonts.hasklug ];
+      themix.targets.ghostty = {
+        enable = true;
+        mode = "wrapper";
+      };
 
       environment.systemPackages = [
         (wrap "ghostty" {
           settings = {
-            theme = theme.ghostty;
-            background-opacity = 0.42;
             confirm-close-surface = false;
-            font-family = "Hasklug Nerd Font";
             quit-after-last-window-closed = false;
             window-padding-x = 20;
             window-padding-y = 20;

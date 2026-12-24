@@ -1,7 +1,4 @@
 cursor {
-    xcursor-theme "Bibata-Modern-Ice"
-    xcursor-size 24
-
     hide-when-typing
     hide-after-inactive-ms 5000
 }
@@ -96,7 +93,7 @@ window-rule {
     match app-id=r#"^com\.mitchellh\.ghostty$"#
     background-effect {
         blur true
-        xray false
+        xray true
     }
 }
 

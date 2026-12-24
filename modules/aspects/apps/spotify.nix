@@ -7,15 +7,13 @@
   };
 
   den.aspects.spotify.nixos =
-    {
-      inputs',
-      theme,
-      ...
-    }:
+    { inputs', ... }:
     {
       imports = [
         inputs.spicetify-nix.nixosModules.default
       ];
+
+      themix.targets.spicetify.enable = true;
 
       programs.spicetify =
         let
@@ -44,25 +42,8 @@
             pointer
           ];
 
-          # Use Spicetify's stock layout with our shared palette.
+          # Use Spicetify's stock layout with the themix color scheme.
           theme = spicePkgs.themes.default;
-          customColorScheme = with theme.raw; {
-            text = foreground;
-            subtext = secondary;
-            main = background;
-            sidebar = bg0;
-            player = background;
-            card = surface;
-            shadow = bg0;
-            selected-row = secondary;
-            button = accent;
-            button-active = cyan;
-            button-disabled = muted;
-            tab-active = selection;
-            notification = surface;
-            notification-error = red;
-            misc = border;
-          };
         };
     };
 }

@@ -2,6 +2,15 @@
   den.aspects.terminal-tools.nixos =
     { pkgs, ... }:
     {
+      themix.targets = {
+        btop = {
+          enable = true;
+          mode = "hjem";
+          transparent = true;
+        };
+        fzf.enable = true;
+      };
+
       environment.systemPackages = with pkgs; [
         bitwarden-cli
         btop

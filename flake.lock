@@ -815,6 +815,7 @@
         "spicetify-nix": "spicetify-nix",
         "stashd": "stashd",
         "steam-config-nix": "steam-config-nix",
+        "themix": "themix",
         "wrappers": "wrappers"
       }
     },
@@ -1088,6 +1089,26 @@
       "original": {
         "owner": "nix-systems",
         "repo": "x86_64-linux",
+        "type": "github"
+      }
+    },
+    "themix": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798079798,
+        "narHash": "sha256-IlAVNcRtPHJc44FDaOzE7oF+7wy5pu/3r8r99dW4ZrA=",
+        "owner": "higgs-porter-bridges",
+        "repo": "themix",
+        "rev": "a58075a169514caa65cdc5497a0c44d0dedda179",
+        "type": "github"
+      },
+      "original": {
+        "owner": "higgs-porter-bridges",
+        "repo": "themix",
         "type": "github"
       }
     },
