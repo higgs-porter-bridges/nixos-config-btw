@@ -3,10 +3,7 @@
     nixos =
       { wrap, ... }:
       {
-        themix.targets.zathura = {
-          enable = true;
-          mode = "wrapper";
-        };
+        themix.targets.zathura.enable = true;
 
         environment.systemPackages = [
           (wrap "zathura" {

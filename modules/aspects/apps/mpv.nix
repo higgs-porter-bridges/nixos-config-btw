@@ -10,10 +10,7 @@
       {
         hardware.graphics.enable = true;
 
-        themix.targets.mpv = {
-          enable = true;
-          mode = "wrapper";
-        };
+        themix.targets.mpv.enable = true;
 
         environment.systemPackages = [
           (wrap "mpv" {

@@ -2,10 +2,7 @@
   den.aspects.ghostty.nixos =
     { wrap, ... }:
     {
-      themix.targets.ghostty = {
-        enable = true;
-        mode = "wrapper";
-      };
+      themix.targets.ghostty.enable = true;
 
       environment.systemPackages = [
         (wrap "ghostty" {

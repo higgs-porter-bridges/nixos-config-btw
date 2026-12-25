@@ -19,19 +19,11 @@ in
 
         themix = {
           enable = true;
-          name = "carbonfox";
-          polarity = "dark";
+          scheme = "carbonfox";
+          # Keep extra Carbonfox tokens (`sel1`, `comment`) consumed by Quickshell.
           colors = defaultColors;
-          bright = {
-            black = "#484848";
-            red = "#f16da6";
-            green = "#46c880";
-            yellow = "#2dc7c4";
-            blue = "#8cb6ff";
-            magenta = "#c8a5ff";
-            cyan = "#52bdff";
-            white = "#e4e4e5";
-          };
+          defaultAppMode = "wrapper";
+          hjem.autoInclude = true;
 
           fonts = {
             monospace = {

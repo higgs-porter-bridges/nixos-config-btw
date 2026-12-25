@@ -34,7 +34,7 @@
 
         niri = wrap "niri" {
           settings = {
-            include = "${./config}/config.kdl";
+            extraConfig = ''include "${./config}/config.kdl"'';
           };
 
           package = lib.mkForce (
@@ -49,10 +49,7 @@
           cursor.enable = true;
           gtk.enable = true;
           qt.enable = true;
-          niri = {
-            enable = true;
-            mode = "wrapper";
-          };
+          niri.enable = true;
         };
 
         programs.niri = {

@@ -3,7 +3,10 @@
     { pkgs, ... }:
     {
       themix.targets = {
-        imv.enable = true;
+        imv = {
+          enable = true;
+          mode = "hjem";
+        };
         yazi = {
           enable = true;
           mode = "hjem";
