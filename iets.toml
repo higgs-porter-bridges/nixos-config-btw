@@ -1,0 +1,18 @@
+[lint]
+# Catch path, coercion, legacy, and purity footguns in this flake.
+absolute-path-literal = "warn"
+short-path-literal = "warn"
+url-literal = "warn"
+store-path-recopy = "warn"
+read-through-copy = "warn"
+drv-bool-null = "warn"
+drv-list = "warn"
+eq-type-mismatch = "warn"
+eq-function = "warn"
+or-non-attrs = "warn"
+impure-builtin = "warn"
+unhashed-fetch = "warn"
+ifd = "warn"
+large-source-copy = "warn"
+# Intentional whole-directory flake copies for quickshell and niri configs.
+dir-copy-flake = "off"
