@@ -16,7 +16,10 @@
       })
     ];
 
-    hardware.logitech.wireless.enable = true;
+    # Installs solaar CLI/GUI for pairing/battery inspection and enables
+    # hardware.logitech.wireless udev rules; userService stays off to avoid
+    # conflicting with logid.service.
+    programs.solaar.enable = true;
 
     services.logiops = {
       enable = true;
@@ -36,10 +39,10 @@
                 action = {
                   type = "CycleDPI";
                   dpis = [
-                    100
-                    200
                     400
+                    600
                     800
+                    1000
                   ];
                 };
               }
