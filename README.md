@@ -1,17 +1,10 @@
-# Loki
+# norse fleet
 
-NixOS config using [den](https://github.com/denful/den), `flake-parts`, `import-tree`, `flake-file`, [hjem](https://github.com/feel-co/hjem), and [wrappers](https://github.com/lassulus/wrappers) (no Home Manager).
+NixOS config using [den](https://github.com/denful/den), `flake-parts`, `import-tree`, `flake-file`, [hjem](https://github.com/feel-co/hjem), and [wrappers](https://github.com/lassulus/wrappers)
 
 ## Setup
 
-- Compositor: [Niri](https://github.com/YaLTeR/niri)
-- Desktop shell: [Quickshell](https://quickshell.outfoxxed.me/)
-- Terminal & shell: Ghostty, Zsh
-- Editor: Neovim ([nvf](https://github.com/notashelf/nvf))
-- Browser & media: Helium, Spotify, mpv, Zathura
-- Dictation: Hex
-- Theme: Carbonfox
-- Boot & disks: Limine, Disko
+Two hosts, loki and baldur, check `modules/hosts/`
 
 ## Packages
 
