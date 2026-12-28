@@ -32,10 +32,14 @@
 
       zramSwap.enable = true;
 
-      services.openssh = {
-        enable = true;
-        settings = {
-          PermitRootLogin = "no";
+      services = {
+        logind.settings.Login.HandleLidSwitchExternalPower = "ignore";
+
+        openssh = {
+          enable = true;
+          settings = {
+            PermitRootLogin = "no";
+          };
         };
       };
     };
