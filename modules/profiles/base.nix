@@ -18,6 +18,12 @@
         time.timeZone = lib.mkDefault "Europe/Belgrade";
 
         services = {
+          btrfs.autoScrub = {
+            enable = true;
+            interval = "monthly";
+            fileSystems = [ "/" ];
+          };
+          fwupd.enable = true;
           speechd.enable = false;
           xserver.xkb.layout = lib.mkDefault "us";
         };
