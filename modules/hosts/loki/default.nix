@@ -20,6 +20,7 @@
       amd-gpu
       aula-f75
       ddc-brightness
+      gigabyte-b650m
       logi-lift
     ];
 
