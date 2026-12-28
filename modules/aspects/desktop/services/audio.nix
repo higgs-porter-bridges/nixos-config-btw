@@ -2,6 +2,8 @@
   den.aspects.audio.nixos =
     { pkgs, ... }:
     {
+      security.rtkit.enable = true;
+
       services.pipewire = {
         enable = true;
         pulse.enable = true;
