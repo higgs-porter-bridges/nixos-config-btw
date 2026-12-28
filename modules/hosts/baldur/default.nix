@@ -26,6 +26,10 @@
 
       system.stateVersion = "27.05";
 
+      # Acer InsydeH2O UEFI ignores/drops custom NVRAM entries and expects the
+      # fallback \EFI\BOOT\BOOTX64.EFI path.
+      boot.loader.limine.efiInstallAsRemovable = true;
+
       zramSwap.enable = true;
 
       services.openssh = {
