@@ -32,6 +32,8 @@
 
       zramSwap.enable = true;
 
+      programs.git.enable = true;
+
       services = {
         logind.settings.Login.HandleLidSwitchExternalPower = "ignore";
 
