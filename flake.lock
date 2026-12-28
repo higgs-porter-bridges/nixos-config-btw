@@ -103,26 +103,6 @@
         "type": "github"
       }
     },
-    "dotmatrix": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797969166,
-        "narHash": "sha256-LiYTCAKWr6Yah3j5eIz2Pw6OKt9lcAlcMJAhxgWVxpo=",
-        "owner": "higgs-porter-bridges",
-        "repo": "font_DotMatrix",
-        "rev": "49646c151e2ba4447871600c500c7c36a70a7eb6",
-        "type": "github"
-      },
-      "original": {
-        "owner": "higgs-porter-bridges",
-        "repo": "font_DotMatrix",
-        "type": "github"
-      }
-    },
     "fenix": {
       "inputs": {
         "nixpkgs": [
@@ -271,11 +251,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798399807,
-        "narHash": "sha256-jzCFEW8cFWgLoDmCuXKXGwzpb91oa4wlHgJSrR8Syak=",
+        "lastModified": 1798422537,
+        "narHash": "sha256-u/E1Bq7LEyeBto5rigoYflSlVBEf/HzBN5bKRyi+AjM=",
         "owner": "anomalyco",
         "repo": "hex",
-        "rev": "2089b02a1e2d3fceae40d12ad3da2d38b0cf3bb7",
+        "rev": "5961f666400ac375e2bd994529823b5a4e344ab4",
         "type": "github"
       },
       "original": {
@@ -331,11 +311,11 @@
         "nixpkgs": "nixpkgs_5"
       },
       "locked": {
-        "lastModified": 1798310418,
-        "narHash": "sha256-h79WbLKIh53AZrM+dLIU8SzFK0YYgxNhSDFepmgl+8A=",
+        "lastModified": 1798416646,
+        "narHash": "sha256-gp0ECAbImUJUiodQ1NKwpYDdgqI7ySq7q/cJ5MITXHY=",
         "owner": "numtide",
         "repo": "iets",
-        "rev": "0e8784f745197ccae9d8e8fda2e0db5c2136d7a3",
+        "rev": "c258b517b760eb36b4ae896dd2f62e6f2aeccaf7",
         "type": "github"
       },
       "original": {
@@ -367,11 +347,11 @@
         "systems": "systems_4"
       },
       "locked": {
-        "lastModified": 1798399575,
-        "narHash": "sha256-xEK4L/+TLstw2E1Z9+/FaHH7ZBcq6h/O+5wYuDRnzik=",
+        "lastModified": 1798418020,
+        "narHash": "sha256-vKBnO1v8RmYUEDgfzLduhAI84zNa94kIv/URAlBdyes=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "77c616c978754f6225a69002262c753999a39b13",
+        "rev": "175cb3f4eee2da1d1013c69de25bc2a2eec32e35",
         "type": "github"
       },
       "original": {
@@ -633,7 +613,6 @@
         "aula-f75": "aula-f75",
         "den": "den",
         "disko": "disko",
-        "dotmatrix": "dotmatrix",
         "flake-file": "flake-file",
         "flake-parts": "flake-parts",
         "helium-browser": "helium-browser",
@@ -934,11 +913,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798400897,
-        "narHash": "sha256-0pTkQ/pbDKL8g+Z6oRqKi87jIIM0flRm+tFN5ELYVrM=",
+        "lastModified": 1798413511,
+        "narHash": "sha256-tU5S/3wknOoExu3FkGTXntKSMOqkZUiOYUNeabcZTgk=",
         "owner": "higgs-porter-bridges",
         "repo": "themix",
-        "rev": "b013834d26b40d98ff5a514a91bf2dc1be79a915",
+        "rev": "3389512586f90daed7b20b2f0e884e15e184e253",
         "type": "github"
       },
       "original": {
