@@ -3,6 +3,13 @@
     nixos =
       { pkgs, ... }:
       {
+        boot.kernel.sysctl."kernel.split_lock_mitigate" = 0;
+
+        services.scx-loader = {
+          enable = true;
+          config.default_sched = "scx_lavd";
+        };
+
         programs.gamemode = {
           enable = true;
           enableRenice = true;
