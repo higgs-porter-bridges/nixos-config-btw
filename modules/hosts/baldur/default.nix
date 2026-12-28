@@ -17,33 +17,69 @@
       helium
     ];
 
-    nixos = {
-      imports = [
-        inputs.disko.nixosModules.disko
-        ./disko.nix
-        ./hardware.nix
-      ];
+    nixos =
+      { lib, ... }:
+      {
+        imports = [
+          inputs.disko.nixosModules.disko
+          ./disko.nix
+          ./hardware.nix
+        ];
 
-      system.stateVersion = "27.05";
+        system.stateVersion = "27.05";
 
-      # Acer InsydeH2O UEFI ignores/drops custom NVRAM entries and expects the
-      # fallback \EFI\BOOT\BOOTX64.EFI path.
-      boot.loader.limine.efiInstallAsRemovable = true;
+        # AMD A10-9600P (4C/4T, 8 GiB RAM): cap iets eval workers to 2 to keep
+        # evaluation memory pressure low while leaving headroom for the desktop.
+        local.iets.settings.workers = 2;
 
-      zramSwap.enable = true;
+        # Acer InsydeH2O UEFI ignores/drops custom NVRAM entries and expects the
+        # fallback \EFI\BOOT\BOOTX64.EFI path.
+        boot.loader.limine.efiInstallAsRemovable = true;
 
-      programs.git.enable = true;
+        zramSwap.enable = true;
 
-      services = {
-        logind.settings.Login.HandleLidSwitchExternalPower = "ignore";
+        programs = {
+          git.enable = true;
 
-        openssh = {
-          enable = true;
-          settings = {
-            PermitRootLogin = "no";
+          dconf.profiles = {
+            user.databases = [
+              {
+                settings = {
+                  "org/gnome/settings-daemon/plugins/power" = {
+                    sleep-inactive-ac-type = "nothing";
+                    sleep-inactive-ac-timeout = lib.gvariant.mkInt32 0;
+                  };
+                  "org/gnome/desktop/session" = {
+                    idle-delay = lib.gvariant.mkUint32 0;
+                  };
+                  "org/gnome/desktop/screensaver" = {
+                    lock-enabled = false;
+                  };
+                };
+              }
+            ];
+
+            gdm.databases = [
+              {
+                settings."org/gnome/settings-daemon/plugins/power" = {
+                  sleep-inactive-ac-type = "nothing";
+                  sleep-inactive-ac-timeout = lib.gvariant.mkInt32 0;
+                };
+              }
+            ];
+          };
+        };
+
+        services = {
+          logind.settings.Login.HandleLidSwitchExternalPower = "ignore";
+
+          openssh = {
+            enable = true;
+            settings = {
+              PermitRootLogin = "no";
+            };
           };
         };
       };
-    };
   };
 }
