@@ -11,6 +11,7 @@
       {
         config,
         inputs',
+        lib,
         pkgs,
         ...
       }:
@@ -21,8 +22,10 @@
             helium.browser.layout = 2; # Vertical tabs
             session.restore_on_startup = 1; # Restore the last session
             download = {
-              default_directory = config.environment.variables.XDG_DOWNLOAD_DIR;
               prompt_for_download = true;
+            }
+            // lib.optionalAttrs (config.environment.variables ? XDG_DOWNLOAD_DIR) {
+              default_directory = config.environment.variables.XDG_DOWNLOAD_DIR;
             };
           }
         );
