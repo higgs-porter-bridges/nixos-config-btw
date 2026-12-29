@@ -3,8 +3,7 @@
 {
   flake-file.inputs = {
     niri = {
-      url = "github:niri-wm/niri";
-      inputs.nixpkgs.follows = "nixpkgs";
+      url = "github:sodiboo/niri-flake";
     };
   };
 
@@ -37,14 +36,15 @@
             extraConfig = ''include "${./config}/config.kdl"'';
           };
 
-          package = lib.mkForce (
-            inputs'.niri.packages.default.overrideAttrs (_: {
-              doCheck = false;
-            })
-          );
+          package = lib.mkForce inputs'.niri.packages.niri-unstable;
         };
       in
       {
+        local.binaryCaches.niri = {
+          url = "https://niri.cachix.org";
+          publicKey = "niri.cachix.org-1:Wv0OmO7PsuocRKzfDoJ3mulSl7Z6oezYhGhR+3W2964=";
+        };
+
         themix.targets = {
           cursor.enable = true;
           gtk.enable = true;
