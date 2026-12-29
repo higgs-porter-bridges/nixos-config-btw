@@ -45,9 +45,8 @@
 
             shellAliases = {
               ls = "eza --icons --group-directories-first --oneline";
-              nh-os-switch = "nh os switch --hostname loki --max-jobs 12 --cores 12 --keep-going";
-              flake-update = "nix flake update && auto-follow -i";
-              system-update = "flake-update && nh-os-switch";
+              flake-update = "nix flake update";
+              system-update = "flake-update && nh os switch --keep-going";
               qsr = "systemctl --user restart quickshell";
             };
           };

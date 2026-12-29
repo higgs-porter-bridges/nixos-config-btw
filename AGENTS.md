@@ -8,7 +8,7 @@
 
 - Always run `nix fmt` after editing Nix files.
 - Whenever creating new files, run `git add -N <path>` (intent-to-add) so Nix can see them during flake evaluation and testing (git flakes ignore untracked files).
-- When adding or modifying a flake input, always run `nix run .#write-flake` to regenerate `flake.nix` (never hand-edit `flake.nix`), followed by `nix flake update && auto-follow -i`. Generally, whenever updating the flake, run `nix flake update && auto-follow -i` (`auto-follow` is wrapped with `--ignore` flags for inputs that have binary cache servers so cache hits are not invalidated).
+- When adding or modifying a flake input, always run `nix run .#write-flake` to regenerate `flake.nix` (never hand-edit `flake.nix`), followed by `nix flake update`.
 - Verify NixOS changes evaluate cleanly (e.g. `nix eval .#nixosConfigurations.loki.config.system.build.toplevel.drvPath`).
 
 ## Architecture & Module Conventions
@@ -19,7 +19,7 @@
   - User aspects live in `modules/users/<user>.nix`, and hosts declare their users via `den.hosts.<system>.<host>.users.<user>`.
   - General software/feature aspects are grouped into profiles under `modules/profiles/`.
 - **Flake inputs:** Place any flake input meant for a specific aspect/module inside that module file via `flake-file.inputs.<name>` rather than in `modules/inputs.nix` (which is only for core framework inputs).
-  - If a flake input has its own binary cache server (e.g. `iets`, `llm-agents`), do not touch its inputs (avoid `follows` so binary cache hits stay intact), and register it via `local.binaryCaches.<input> = { url = ...; publicKey = ...; };` (which wires `extra-substituters`, `extra-trusted-public-keys`, and `auto-follow --ignore` together).
+  - If a flake input has its own binary cache server (e.g. `iets`, `llm-agents`), do not touch its inputs (avoid `follows` so binary cache hits stay intact), and register it via `local.binaryCaches.<input> = { url = ...; publicKey = ...; };` (which wires `extra-substituters` and `extra-trusted-public-keys` together).
   - If a flake input does not have a binary cache server, add `follows` rules for `nixpkgs` and any common inputs already imported at the root (e.g. `flake-parts`).
 - **Composable modules:** Keep aspects self-contained and composable — settings, options, packages, and services may span `nixos`, `user`, and `hjem` classes across multiple aspects because Den and the NixOS module system merge them cleanly (`den.batteries.host-aspects` projects `user` and `hjem` classes from host-included aspects onto users).
 - **`import-tree` discovery:** `modules/{core,users,aspects,profiles}` are auto-imported by `import-tree`. A new aspect file registers `den.aspects.<name>` automatically, and takes effect once included by a profile, host, or user aspect. Keep non-`flake-parts` helper `.nix` files outside `import-tree` directories (e.g. under `modules/packages/` or host-local `disko.nix`/`hardware.nix`).

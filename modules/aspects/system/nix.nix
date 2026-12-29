@@ -5,29 +5,18 @@
     iets = {
       url = "github:numtide/iets";
     };
-
-    nix-auto-follow = {
-      url = "github:fzakaria/nix-auto-follow";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
 
   den.aspects.nix = {
     nixos =
       {
         config,
-        inputs',
         lib,
         pkgs,
-        wrapCustom,
         ...
       }:
       let
         tomlFormat = pkgs.formats.toml { };
-        autoFollowModule = inputs.wrappers.lib.wrapModule {
-          package = inputs'.nix-auto-follow.packages.default;
-        };
-        autoFollow = wrapCustom "auto-follow" autoFollowModule { };
       in
       {
         imports = [
@@ -51,7 +40,7 @@
               }
             );
             default = { };
-            description = "Binary-cached flake inputs; wires extra-substituters, trusted keys, and auto-follow --ignore.";
+            description = "Binary-cached flake inputs; wires extra-substituters and trusted public keys.";
           };
 
           iets.settings = lib.mkOption {
@@ -107,18 +96,15 @@
               );
             };
 
-            gc = {
-              automatic = true;
-              options = "--delete-older-than 7d";
-            };
           };
 
-          local.wrappers.auto-follow.flags."--ignore" = builtins.attrNames config.local.binaryCaches;
-
-          environment.systemPackages = [
-            autoFollow
-            pkgs.nh
-          ];
+          programs.nh = {
+            enable = true;
+            clean = {
+              enable = true;
+              extraArgs = "--keep 5 --keep-since 7d";
+            };
+          };
         };
       };
 
