@@ -7,7 +7,6 @@
     fonts
     ghostty
     helium
-    hex
     ly
     mpv
     niri
