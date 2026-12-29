@@ -23,6 +23,7 @@
             interval = "monthly";
             fileSystems = [ "/" ];
           };
+          fstrim.enable = true;
           fwupd.enable = true;
           speechd.enable = false;
           xserver.xkb.layout = lib.mkDefault "us";

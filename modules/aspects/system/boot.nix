@@ -8,6 +8,7 @@
         loader = {
           limine = {
             enable = true;
+            maxGenerations = 7;
             style.wallpapers = [ ];
           };
           efi.canTouchEfiVariables = true;
