@@ -9,7 +9,7 @@ To try a change from the repo root, run `nix run .#quickshell`. To build the pac
 On another NixOS machine, you can run the shell directly from GitHub:
 
 ```sh
-nix run github:higgs-porter-bridges/nixos-config-btw#quickshell
+nix run github:higgs-porter-bridges/qpid#quickshell
 ```
 
 Optional host integrations degrade cleanly if absent:

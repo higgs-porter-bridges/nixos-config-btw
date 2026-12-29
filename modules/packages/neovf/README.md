@@ -13,8 +13,8 @@ editor, run `nix build .#neovf`. The package supports `x86_64-linux` and
 On another machine with Nix, you can run the editor directly from GitHub.
 
 ```sh
-nix run github:higgs-porter-bridges/nixos-config-btw#neovf
+nix run github:higgs-porter-bridges/qpid#neovf
 ```
 
-Use `nix profile add github:higgs-porter-bridges/nixos-config-btw#neovf`
+Use `nix profile add github:higgs-porter-bridges/qpid#neovf`
 to keep it in your profile. Loki installs it with the system.

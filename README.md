@@ -11,8 +11,8 @@ Two hosts, loki and baldur, check `modules/hosts/`
 Neovim and Quickshell can be run directly:
 
 ```sh
-nix run github:higgs-porter-bridges/nixos-config-btw#neovf
-nix run github:higgs-porter-bridges/nixos-config-btw#quickshell
+nix run github:higgs-porter-bridges/qpid#neovf
+nix run github:higgs-porter-bridges/qpid#quickshell
 ```
 
 See [neovf](modules/packages/neovf/README.md) and [quickshell](modules/packages/quickshell/README.md).

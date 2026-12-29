@@ -140,5 +140,5 @@ ssh-keygen -R <target-ip>
 - **First login**: Log in with the configured `initialPassword`, change it immediately with `passwd`, and connect to Wi-Fi (live-ISO Wi-Fi credentials are not persisted).
 - **Future updates**: Switch either from a local clone at `~/config` (`nh os switch`) or directly from GitHub:
   ```sh
-  nh os switch github:higgs-porter-bridges/nixos-config-btw --hostname <host>
+  nh os switch github:higgs-porter-bridges/qpid --hostname <host>
   ```
