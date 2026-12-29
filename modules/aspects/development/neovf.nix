@@ -20,14 +20,10 @@
     };
 
   den.aspects.neovim.nixos =
-    { pkgs, self', ... }:
+    { self', ... }:
     {
-      environment.systemPackages = with pkgs; [
+      environment.systemPackages = [
         self'.packages.neovf
-
-        ripgrep
-        tree-sitter
-        haskell.compiler.ghc914
       ];
 
       local.wrappers.zsh.settings.shellAliases.v = "nvim";
