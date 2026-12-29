@@ -45,15 +45,6 @@ in
             colors = theme.colors;
           };
       qs = "${shell}/bin/qs";
-      mkHexDictationCmd =
-        action:
-        pkgs.writeShellApplication {
-          name = "hex-dictation-${action}";
-          text = ''
-            "${qs}" ipc call dictation ${action} >/dev/null 2>&1 &
-            exec "${lib.getExe config.programs.hex.package}" dictation ${action}
-          '';
-        };
       mkIpcBind = title: args: {
         _attrs = {
           repeat = false;
@@ -138,21 +129,6 @@ in
                   "brightness"
                   "step"
                   "-10"
-                ];
-              };
-            }
-          ))
-          (lib.mkIf (config.programs.hex.enable or false) (
-            lib.mkAfter {
-              Control_R = {
-                _attrs = {
-                  hotkey-overlay-title = "Push to dictate";
-                };
-                press.spawn = [
-                  (lib.getExe (mkHexDictationCmd "start"))
-                ];
-                release.spawn = [
-                  (lib.getExe (mkHexDictationCmd "stop"))
                 ];
               };
             }

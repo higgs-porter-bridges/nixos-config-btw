@@ -1,7 +1,7 @@
 # quickshell
 
 Loki's custom desktop shell built with [Quickshell](https://quickshell.outfoxxed.me/) for Niri.
-It bundles its own QML configuration, compiled GLSL shaders (`audio_wave.frag`, `dictation_edge.frag`),
+It bundles its own QML configuration, compiled GLSL shader (`audio_wave.frag`),
 `Material Symbols Rounded` icon font, Carbonfox theme palette, and `cava` runtime dependency.
 
 To try a change from the repo root, run `nix run .#quickshell`. To build the package, run `nix build .#quickshell`.
@@ -19,5 +19,4 @@ Optional host integrations degrade cleanly if absent:
 - **UPower**: contextual low-battery badge & peripheral battery card
 - **Polkit**: authentication dialog
 - **`raito`**: DDC/CI display brightness
-- **`hex`**: dictation edge-glow IPC (`qs ipc call dictation start|stop|toggle`)
 - **`TERMINAL`**: terminal emulator used by the launcher (defaults to `ghostty`)

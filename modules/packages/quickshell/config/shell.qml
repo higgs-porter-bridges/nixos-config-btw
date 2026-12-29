@@ -96,7 +96,6 @@ ShellRoot {
     }
 
     OsdWindow { id: osd }
-    DictationGlow { id: dictationGlow }
     PolkitDialog { id: polkit }
 
     // IPC endpoints for Niri keybinds & scripts
@@ -130,13 +129,6 @@ ShellRoot {
     IpcHandler {
         target: "brightness"
         function step(delta: int): void { Brightness.step(delta) }
-    }
-
-    IpcHandler {
-        target: "dictation"
-        function start(): void { dictationGlow.start() }
-        function stop(): void { dictationGlow.stop() }
-        function toggle(): void { dictationGlow.toggle() }
     }
 
     // Per-monitor status bar & notification toasts
