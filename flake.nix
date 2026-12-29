@@ -37,7 +37,10 @@
       url = "github:Camren584/mpv-youtube-layout";
       flake = false;
     };
-    niri.url = "github:sodiboo/niri-flake";
+    niri = {
+      url = "github:niri-wm/niri";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     nvf = {
       url = "github:notashelf/nvf";

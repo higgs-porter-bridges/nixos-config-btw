@@ -3,7 +3,8 @@
 {
   flake-file.inputs = {
     niri = {
-      url = "github:sodiboo/niri-flake";
+      url = "github:niri-wm/niri";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
@@ -31,20 +32,32 @@
           '';
         };
 
+        niriRustPlatform = pkgs.rustPlatform // {
+          buildRustPackage = pkgs.rustPlatform.buildRustPackage.override {
+            stdenv = pkgs.stdenvAdapters.useMoldLinker pkgs.stdenv;
+          };
+        };
+
         niri = wrap "niri" {
           settings = {
             extraConfig = ''include "${./config}/config.kdl"'';
           };
 
-          package = lib.mkForce inputs'.niri.packages.niri-unstable;
+          package = lib.mkForce (
+            (inputs'.niri.packages.default.override {
+              rustPlatform = niriRustPlatform;
+            }).overrideAttrs
+              (_: {
+                doCheck = false;
+                CARGO_PROFILE_RELEASE_DEBUG = "0";
+                CARGO_PROFILE_RELEASE_LTO = "false";
+                CARGO_PROFILE_RELEASE_CODEGEN_UNITS = "256";
+                CARGO_PROFILE_RELEASE_OPT_LEVEL = "2";
+              })
+          );
         };
       in
       {
-        local.binaryCaches.niri = {
-          url = "https://niri.cachix.org";
-          publicKey = "niri.cachix.org-1:Wv0OmO7PsuocRKzfDoJ3mulSl7Z6oezYhGhR+3W2964=";
-        };
-
         themix.targets = {
           cursor.enable = true;
           gtk.enable = true;
