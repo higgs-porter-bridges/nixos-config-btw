@@ -53,14 +53,6 @@ blur {
     saturation 1.3
 }
 
-// Keep all shell surfaces crisp, including transparent panel margins.
-layer-rule {
-    match namespace="^(qqq-|wisp-)"
-    background-effect {
-        blur false
-    }
-}
-
 layer-rule {
     match namespace="^quickshell-status-bar$"
     background-effect {
@@ -97,12 +89,6 @@ window-rule {
     }
 }
 
-// Open the Firefox picture-in-picture player as floating by default.
-window-rule {
-    match app-id=r#"firefox$"# title="^Picture-in-Picture$"
-    open-floating true
-}
-
 // Float Bitwarden extension windows across Chrome profiles.
 window-rule {
     match app-id="^chrome-nngceckbapebfimnlniiiahkandclblb-.*$"
@@ -128,17 +114,4 @@ window-rule {
 window-rule {
     geometry-corner-radius 10
     clip-to-geometry true
-}
-
-window-rule {
-    match app-id="^spyglass$"
-    open-floating true
-    default-column-width { fixed 200; }
-    default-window-height { proportion 0.8; }
-    default-floating-position x=0 y=0 relative-to="left"
-    geometry-corner-radius 26
-    background-effect {
-        blur false
-        xray false
-    }
 }
