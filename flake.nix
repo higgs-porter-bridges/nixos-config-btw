@@ -33,6 +33,10 @@
     iets.url = "github:numtide/iets";
     import-tree.url = "github:denful/import-tree";
     llm-agents.url = "github:numtide/llm-agents.nix";
+    mpv-youtube-layout = {
+      url = "github:Camren584/mpv-youtube-layout";
+      flake = false;
+    };
     niri = {
       url = "github:niri-wm/niri";
       inputs.nixpkgs.follows = "nixpkgs";
