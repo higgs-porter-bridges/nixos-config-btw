@@ -8,11 +8,10 @@ Two hosts, loki and baldur, check `modules/hosts/`
 
 ## Packages
 
-Neovim and Quickshell can be run directly:
+Neovim can be run directly:
 
 ```sh
 nix run github:higgs-porter-bridges/qpid#neovf
-nix run github:higgs-porter-bridges/qpid#quickshell
 ```
 
-See [neovf](modules/packages/neovf/README.md) and [quickshell](modules/packages/quickshell/README.md).
+See [neovf](modules/packages/neovf/README.md). The desktop shell lives in [kiri](https://github.com/higgs-porter-bridges/kiri).

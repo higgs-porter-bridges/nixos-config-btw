@@ -54,7 +54,7 @@ blur {
 }
 
 layer-rule {
-    match namespace="^quickshell-status-bar$"
+    match namespace="^kiri-status-bar$"
     background-effect {
         blur true
         xray false
@@ -67,14 +67,14 @@ layer-rule {
 }
 
 layer-rule {
-    match namespace="^quickshell-(app-launcher|audio-mixer|notifications|notification-center|control-center|osd|polkit)$"
+    match namespace="^kiri-(app-launcher|audio-mixer|notifications|notification-center|control-center|osd|polkit)$"
     background-effect {
         xray false
     }
 }
 
 layer-rule {
-    match namespace="^quickshell-power-menu$"
+    match namespace="^kiri-power-menu$"
     background-effect {
         xray false
         saturation 0.6

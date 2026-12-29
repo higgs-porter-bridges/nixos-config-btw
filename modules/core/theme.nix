@@ -20,7 +20,7 @@ in
         themix = {
           enable = true;
           scheme = "carbonfox";
-          # Keep extra Carbonfox tokens (`sel1`, `comment`) consumed by Quickshell.
+          # Keep extra Carbonfox tokens (`sel1`, `comment`) consumed by kiri.
           colors = defaultColors;
           defaultAppMode = "wrapper";
           hjem.autoInclude = true;

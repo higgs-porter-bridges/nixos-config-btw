@@ -14,5 +14,5 @@ impure-builtin = "warn"
 unhashed-fetch = "warn"
 ifd = "warn"
 large-source-copy = "warn"
-# Intentional whole-directory flake copies for quickshell and niri configs.
+# Intentional whole-directory flake copy for niri config.
 dir-copy-flake = "off"

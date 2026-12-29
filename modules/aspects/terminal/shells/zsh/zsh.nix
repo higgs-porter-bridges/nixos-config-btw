@@ -47,7 +47,7 @@
               ls = "eza --icons --group-directories-first --oneline";
               flake-update = "nix flake update";
               system-update = "flake-update && nh os switch --keep-going";
-              qsr = "systemctl --user restart quickshell";
+              qsr = "systemctl --user restart kiri";
             };
           };
 

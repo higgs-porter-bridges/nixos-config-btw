@@ -7,10 +7,10 @@
     fonts
     ghostty
     helium
+    kiri
     ly
     mpv
     niri
-    quickshell
     spotify
     stashd
     zathura

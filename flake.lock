@@ -297,6 +297,26 @@
         "type": "github"
       }
     },
+    "kiri": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798555429,
+        "narHash": "sha256-mgHCx1a2RTYRLFiuQWuO19+nYthHKJx2Rey52qURusM=",
+        "owner": "higgs-porter-bridges",
+        "repo": "kiri",
+        "rev": "c33af4f3aed9a7e835cd72d080ed96c91a706ba7",
+        "type": "github"
+      },
+      "original": {
+        "owner": "higgs-porter-bridges",
+        "repo": "kiri",
+        "type": "github"
+      }
+    },
     "llm-agents": {
       "inputs": {
         "bun2nix": "bun2nix",
@@ -641,6 +661,7 @@
         "hjem": "hjem",
         "iets": "iets",
         "import-tree": "import-tree",
+        "kiri": "kiri",
         "llm-agents": "llm-agents",
         "mpv-youtube-layout": "mpv-youtube-layout",
         "niri": "niri",

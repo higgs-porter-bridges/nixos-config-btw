@@ -28,6 +28,10 @@
     };
     iets.url = "github:numtide/iets";
     import-tree.url = "github:denful/import-tree";
+    kiri = {
+      url = "github:higgs-porter-bridges/kiri";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     llm-agents.url = "github:numtide/llm-agents.nix";
     mpv-youtube-layout = {
       url = "github:Camren584/mpv-youtube-layout";
