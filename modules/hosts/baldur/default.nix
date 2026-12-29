@@ -31,6 +31,7 @@
         # AMD A10-9600P (4C/4T, 8 GiB RAM): cap iets eval workers to 2 to keep
         # evaluation memory pressure low while leaving headroom for the desktop.
         local.iets.settings.workers = 2;
+        nix.settings.cores = 4;
 
         # Acer InsydeH2O UEFI ignores/drops custom NVRAM entries and expects the
         # fallback \EFI\BOOT\BOOTX64.EFI path.

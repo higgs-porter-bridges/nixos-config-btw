@@ -98,6 +98,8 @@
               warn-dirty = false;
               accept-flake-config = false;
               use-xdg-base-directories = true;
+              max-jobs = lib.mkDefault 1;
+              cores = lib.mkDefault 6;
 
               extra-substituters = lib.unique (lib.mapAttrsToList (_: c: c.url) config.local.binaryCaches);
               extra-trusted-public-keys = lib.unique (

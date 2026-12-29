@@ -34,8 +34,8 @@
       system.stateVersion = "27.05";
 
       # Ryzen 5 7600X (6C/12T): iets eval hits its scaling floor at 6 physical-core
-      # workers (8-12 threads add SMT/arena contention without faster eval), while
-      # Nix builds use all 12 threads via max-jobs = "auto" and cores = 0.
+      # workers (8-12 threads add SMT/arena contention without faster eval); Nix builds
+      # use max-jobs = 1 and cores = 6 from the nix aspect.
       local.iets.settings.workers = 6;
 
       local.wrappers.niri.settings.outputs."DP-1" = {
