@@ -24,5 +24,22 @@
     { pkgs, ... }:
     {
       formatter = pkgs.nixfmt-tree;
+
+      checks.fmt =
+        pkgs.runCommand "check-fmt"
+          {
+            nativeBuildInputs = [ pkgs.nixfmt ];
+          }
+          ''
+            find ${inputs.self} -type f -name '*.nix' -exec nixfmt --check {} +
+            touch $out
+          '';
+
+      devShells.default = pkgs.mkShellNoCC {
+        packages = [
+          pkgs.nixfmt-tree
+          pkgs.nh
+        ];
+      };
     };
 }

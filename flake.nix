@@ -34,10 +34,6 @@
       flake = false;
     };
     niri.url = "github:sodiboo/niri-flake";
-    nix-auto-follow = {
-      url = "github:fzakaria/nix-auto-follow";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     nvf = {
       url = "github:notashelf/nvf";
@@ -55,13 +51,6 @@
     stashd = {
       url = "github:d7omdev/stashd";
       inputs.nixpkgs.follows = "nixpkgs";
-    };
-    steam-config-nix = {
-      url = "github:different-name/steam-config-nix";
-      inputs = {
-        flake-parts.follows = "flake-parts";
-        nixpkgs.follows = "nixpkgs";
-      };
     };
     themix = {
       url = "github:higgs-porter-bridges/themix";
