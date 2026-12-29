@@ -68,6 +68,24 @@
           ${host.class}.hjem.clobberByDefault = lib.mkDefault true;
         }
       )
+
+      # Shared user baseline: account description, zsh login shell, and nh flake path.
+      (
+        { user, ... }:
+        {
+          user =
+            { osConfig, ... }:
+            {
+              description = lib.mkDefault user.description;
+              shell = lib.mkIf osConfig.programs.zsh.enable (lib.mkDefault osConfig.programs.zsh.package);
+            };
+
+          provides.to-hosts.nixos.environment.variables = {
+            NH_FLAKE = lib.mkDefault user.flakeDir;
+            NH_OS_FLAKE = lib.mkDefault user.flakeDir;
+          };
+        }
+      )
     ];
 
     hjem.enable = lib.mkDefault true;

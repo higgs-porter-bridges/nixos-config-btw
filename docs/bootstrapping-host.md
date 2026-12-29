@@ -6,7 +6,7 @@ Guide for adding a new NixOS host to this flake and installing it remotely with 
 
 1. **Create the user aspect** (if adding a new user) at `modules/users/<user>.nix`:
    - Include `den.batteries.primary-user` for normal desktop/admin accounts (`wheel`, `networkmanager`).
-   - Set `initialPassword`, `shell` (if reusing `profile-base` / `zsh`), and `NH_FLAKE` / `NH_OS_FLAKE` via `provides.to-hosts`.
+   - Set `user.initialPassword` (`description`, `zsh` login shell, and `NH_FLAKE`/`NH_OS_FLAKE` are wired automatically by `modules/core/defaults.nix`).
 2. **Create the host directory** under `modules/hosts/<host>/`:
    - `default.nix`: declare `den.hosts.<system>.<host>.users.<user>` and `den.aspects.<host>`, include `profile-base` plus any desktop/hardware aspects, and import `inputs.disko.nixosModules.disko`, `./disko.nix`, and `./hardware.nix`.
    - `disko.nix`: start with a placeholder `/dev/disk/by-id/REPLACE-ME` until you inspect the target disk.

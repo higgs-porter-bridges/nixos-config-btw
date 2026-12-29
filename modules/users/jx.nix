@@ -25,13 +25,7 @@ in
           userDirs = lib.mapAttrs (_: rel: "${homeDir}/${rel}/") userDirRelPaths;
         in
         {
-          user =
-            { osConfig, ... }:
-            {
-              description = user.description;
-              initialPassword = "honda nsx";
-              shell = lib.mkIf osConfig.programs.zsh.enable osConfig.programs.zsh.package;
-            };
+          user.initialPassword = "honda nsx";
 
           hjem = {
             files = lib.genAttrs (lib.attrValues userDirRelPaths) (_: {
@@ -47,10 +41,7 @@ in
             };
           };
 
-          provides.to-hosts.nixos.environment.variables = userDirs // {
-            NH_FLAKE = user.flakeDir;
-            NH_OS_FLAKE = user.flakeDir;
-          };
+          provides.to-hosts.nixos.environment.variables = userDirs;
         }
       )
     ];
