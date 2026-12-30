@@ -12,7 +12,6 @@
     mpv
     niri
     spotify
-    stashd
     zathura
   ];
 }
