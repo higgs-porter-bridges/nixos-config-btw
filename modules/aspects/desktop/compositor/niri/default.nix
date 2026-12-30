@@ -1,5 +1,3 @@
-{ inputs, ... }:
-
 {
   flake-file.inputs = {
     niri = {
