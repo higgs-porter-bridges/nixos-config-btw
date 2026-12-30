@@ -37,15 +37,18 @@
       url = "github:Camren584/mpv-youtube-layout";
       flake = false;
     };
+    neovim-orthos = {
+      url = "github:higgs-porter-bridges/neovim-orthos";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        wrappers.follows = "wrappers";
+      };
+    };
     niri = {
       url = "github:niri-wm/niri";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    nvf = {
-      url = "github:notashelf/nvf";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     raito = {
       url = "github:higgs-porter-bridges/raito";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -53,10 +56,6 @@
     self.submodules = true;
     spicetify-nix = {
       url = "github:Gerg-L/spicetify-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    stashd = {
-      url = "github:d7omdev/stashd";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     themix = {

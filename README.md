@@ -8,10 +8,4 @@ Two hosts, loki and baldur, check `modules/hosts/`
 
 ## Packages
 
-Neovim can be run directly:
-
-```sh
-nix run github:higgs-porter-bridges/qpid#neovf
-```
-
-See [neovf](modules/packages/neovf/README.md). The desktop shell lives in [kiri](https://github.com/higgs-porter-bridges/kiri).
+Neovim lives in [neovim-orthos](https://github.com/higgs-porter-bridges/neovim-orthos) and the desktop shell lives in [kiri](https://github.com/higgs-porter-bridges/kiri).
