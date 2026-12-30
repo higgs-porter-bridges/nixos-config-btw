@@ -1,8 +1,5 @@
 { inputs, ... }:
 
-let
-  defaultColors = import ../packages/carbonfox.nix;
-in
 {
   flake-file.inputs.themix = {
     url = "github:higgs-porter-bridges/themix";
@@ -20,8 +17,6 @@ in
         themix = {
           enable = true;
           scheme = "carbonfox";
-          # Keep extra Carbonfox tokens (`sel1`, `comment`) consumed by kiri.
-          colors = defaultColors;
           defaultAppMode = "wrapper";
           hjem.autoInclude = true;
 
