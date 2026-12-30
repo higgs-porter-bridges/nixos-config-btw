@@ -387,11 +387,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798590523,
-        "narHash": "sha256-l2yRtDD3cbaft9pSCBmA3+uF1FYywYlsZe9JerQNFAM=",
+        "lastModified": 1798591194,
+        "narHash": "sha256-YEIP84gi1TvPiScYd2Kj/oVTYz9/uYvfabfQJFWfNNk=",
         "owner": "higgs-porter-bridges",
         "repo": "neovim-orthos",
-        "rev": "3c53a6e693e2920c751272929a3289a43e050133",
+        "rev": "88ef8c5d50aab06767ee3f71012ba28b8ac07628",
         "type": "github"
       },
       "original": {
