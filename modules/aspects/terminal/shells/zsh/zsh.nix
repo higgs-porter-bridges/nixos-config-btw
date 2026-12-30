@@ -7,6 +7,71 @@
         ...
       }:
       let
+        starship = wrap "starship" {
+          settings = {
+            add_newline = true;
+            format = "$directory$git_branch$git_status$line_break$character";
+            right_format = "$status$cmd_duration$nix_shell";
+
+            character = {
+              success_symbol = "[❯](bold accent)";
+              error_symbol = "[❯](bold red)";
+              vimcmd_symbol = "[❮](bold accent)";
+              vimcmd_visual_symbol = "[V](bold accent)";
+              vimcmd_replace_one_symbol = "[▶](bold accent)";
+              vimcmd_replace_symbol = "[▶](bold accent)";
+            };
+
+            directory = {
+              style = "bold accent";
+              truncation_length = 3;
+              truncate_to_repo = true;
+              read_only = " 󰌾";
+              read_only_style = "red";
+            };
+
+            git_branch = {
+              symbol = " ";
+              format = "on [$symbol$branch]($style) ";
+              style = "accent";
+              truncation_length = 32;
+            };
+
+            git_status = {
+              format = "([$all_status$ahead_behind]($style) )";
+              style = "yellow";
+              ahead = "⇡\${count}";
+              behind = "⇣\${count}";
+              diverged = "⇡\${ahead_count}⇣\${behind_count}";
+              conflicted = "~\${count}";
+              staged = "+\${count}";
+              modified = "!\${count}";
+              untracked = "?\${count}";
+              stashed = "*\${count}";
+              deleted = "✘\${count}";
+            };
+
+            status = {
+              disabled = false;
+              format = "[$symbol$status]($style) ";
+              symbol = "✘ ";
+              style = "red";
+            };
+
+            cmd_duration = {
+              min_time = 3000;
+              format = "took [$duration]($style) ";
+              style = "yellow";
+            };
+
+            nix_shell = {
+              symbol = " ";
+              format = "[$symbol$state]($style)";
+              style = "accent";
+            };
+          };
+        };
+
         zsh = wrap "zsh" {
           settings = {
             env = { };
@@ -23,6 +88,10 @@
 
             integrations = {
               fzf.enable = true;
+              starship = {
+                enable = true;
+                package = starship;
+              };
               zoxide = {
                 enable = true;
                 flags = [ "--cmd cd" ];
@@ -65,18 +134,20 @@
             zle -N nix-run-cwd
             bindkey -r '^N'
             bindkey '^N' nix-run-cwd
-
-            source ${pkgs.zsh-powerlevel10k}/share/zsh-powerlevel10k/powerlevel10k.zsh-theme
-            source ${./p10k.zsh}
           '';
         };
       in
       {
-        environment.systemPackages = with pkgs; [
-          eza
-          fzf
-          zoxide
-          zsh-powerlevel10k
+        themix.targets.starship = {
+          enable = true;
+          mode = "wrapper";
+        };
+
+        environment.systemPackages = [
+          pkgs.eza
+          pkgs.fzf
+          pkgs.zoxide
+          starship
         ];
 
         programs.zsh = {
