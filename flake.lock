@@ -234,11 +234,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798581216,
-        "narHash": "sha256-185V9XkUsBkIVpNO/pWF8sZcXdtsko5lJCEwOBiPu2E=",
+        "lastModified": 1798681745,
+        "narHash": "sha256-d65suGvH/3uH2nP3FkYe3fv7nE9YkrVuZfgRdUyMBGQ=",
         "owner": "feel-co",
         "repo": "hjem",
-        "rev": "c498394da46e48fd817dfeefe513ad60fadaab23",
+        "rev": "04b767d09f57e95ecda5f7d789286d321f0f353c",
         "type": "github"
       },
       "original": {
@@ -309,11 +309,11 @@
         "systems": "systems_4"
       },
       "locked": {
-        "lastModified": 1798679632,
-        "narHash": "sha256-r3FoJ4/C8BrZC3x8VH9/7BNFsenypTqWfwA8HtEzo1c=",
+        "lastModified": 1798679952,
+        "narHash": "sha256-O2VZZE6rLhCEV3zq4XE05rw4VYOo8jJ1pwSi5+u1oTw=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "a05d3ffd02627341c1b20d84a85325d1df05c845",
+        "rev": "18820985cc933b74206f92dd6ab37dd4a9e8102d",
         "type": "github"
       },
       "original": {
@@ -532,6 +532,22 @@
         "type": "github"
       }
     },
+    "nixpkgs_8": {
+      "locked": {
+        "lastModified": 1795761588,
+        "narHash": "sha256-lyvlcjA/bJySrgwKiEoIYFNkDJM6aOck6/9gGRm9He4=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "78cc855faf4382e44b781c23bf9f456b924ef0e2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "raito": {
       "inputs": {
         "nixpkgs": [
@@ -571,6 +587,7 @@
         "nixpkgs": "nixpkgs_7",
         "raito": "raito",
         "spicetify-nix": "spicetify-nix",
+        "strata": "strata",
         "themix": "themix",
         "wrappers": "wrappers"
       }
@@ -714,6 +731,24 @@
         "type": "github"
       }
     },
+    "strata": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_8"
+      },
+      "locked": {
+        "lastModified": 1798682074,
+        "narHash": "sha256-aleTTiLO+nXrvPi1+WRglzZhVDta0a2yO8GdmVCRIaw=",
+        "owner": "lgse",
+        "repo": "strata",
+        "rev": "c5c366a2c7728ae70bb6d59f0bf4d5446cb191cf",
+        "type": "github"
+      },
+      "original": {
+        "owner": "lgse",
+        "repo": "strata",
+        "type": "github"
+      }
+    },
     "systems": {
       "locked": {
         "lastModified": 1681028828,
@@ -796,11 +831,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798595545,
-        "narHash": "sha256-B+F1hRWwrGt7TKOxevuFWg1saa579eXQKENLxwwuEdU=",
+        "lastModified": 1798683350,
+        "narHash": "sha256-xVg3v/PpOsxVqM4qaa8iJUdkW5frpEF5v+0PkEOOIaM=",
         "owner": "higgs-porter-bridges",
         "repo": "themix",
-        "rev": "290f01269fd065d91325ce4ba60963c54cd964a2",
+        "rev": "21dab8449f0aef21d617aa23ee8ff0da9ad7f5ad",
         "type": "github"
       },
       "original": {
