@@ -47,6 +47,7 @@
       {
         xdg.config.files."strata/settings.toml".text = ''
           interface_font = "${theme.fonts.sansSerif.name}"
+          text_size = 14
           corner_roundness = 100
           element_glow = false
 
@@ -62,9 +63,25 @@
           folders_first = true
           natural_sort = true
           columns_show_sizes = true
-          single_click_previews = true
+          remember_folder_views = false
+          single_click_previews = false
+          render_documents_by_default = false
+          folder_peeking = false
+          filter_include_subfolders = false
+          type_to_search = false
+          tenxer_mode = true
+          watch_network_folders = false
           show_keybinding_hints = false
           restore_tabs = true
+
+          sidebar_show_desktop = false
+          sidebar_show_music = false
+          sidebar_show_network = false
+          sidebar_show_pictures = false
+          sidebar_show_recent = false
+          sidebar_show_system_mounts = true
+          sidebar_show_trash = false
+          sidebar_show_videos = false
 
           terminal = "ghostty"
           check_for_updates = false
