@@ -12,6 +12,7 @@
     mpv
     niri
     spotify
+    strata
     zathura
   ];
 }

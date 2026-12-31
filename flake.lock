@@ -831,11 +831,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798683350,
-        "narHash": "sha256-xVg3v/PpOsxVqM4qaa8iJUdkW5frpEF5v+0PkEOOIaM=",
+        "lastModified": 1798685615,
+        "narHash": "sha256-tpUgDbtzcV6HzFjDBvHxZuJVlkSWfkzzYGU3jIMrIR0=",
         "owner": "higgs-porter-bridges",
         "repo": "themix",
-        "rev": "21dab8449f0aef21d617aa23ee8ff0da9ad7f5ad",
+        "rev": "c401b4ef969f0e37689f50c7a3691900aff2c547",
         "type": "github"
       },
       "original": {
