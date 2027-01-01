@@ -58,10 +58,7 @@
       url = "github:Gerg-L/spicetify-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    strata = {
-      url = "github:higgs-porter-bridges/strata/feat/minimal-package";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    strata.url = "github:lgse/strata";
     themix = {
       url = "github:higgs-porter-bridges/themix";
       inputs.nixpkgs.follows = "nixpkgs";
