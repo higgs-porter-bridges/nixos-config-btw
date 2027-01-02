@@ -67,6 +67,21 @@
         "type": "github"
       }
     },
+    "crane_2": {
+      "locked": {
+        "lastModified": 1798606803,
+        "narHash": "sha256-r7jU7z5o2wDXeO22PmBfFRp/z1HHUij20sVSKat+RNI=",
+        "owner": "ipetkov",
+        "repo": "crane",
+        "rev": "4686550ff7a79ed02bde8837276354f25a9a88fd",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ipetkov",
+        "repo": "crane",
+        "type": "github"
+      }
+    },
     "den": {
       "locked": {
         "lastModified": 1798090916,
@@ -309,11 +324,11 @@
         "systems": "systems_4"
       },
       "locked": {
-        "lastModified": 1798849492,
-        "narHash": "sha256-hLNXmU4lqx4qXcF0/ApidAKJLG28IutRlCq/4XVsHwg=",
+        "lastModified": 1798852313,
+        "narHash": "sha256-7sCZAyYnqIVAkIx/MSfJDOewYxaPZpYCM6AcNfOxUDE=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "6c1486b23384a790883c44c9a272abec4bc9f756",
+        "rev": "9b1e1feb8395e17f4e0acedb60d4ace7e5db21ca",
         "type": "github"
       },
       "original": {
@@ -717,20 +732,22 @@
     },
     "strata": {
       "inputs": {
+        "crane": "crane_2",
         "nixpkgs": [
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1798847039,
-        "narHash": "sha256-MEwPtvRA0m6tay+74mNp5qj1ZpMoRQSIPHZ5IldGoic=",
-        "owner": "lgse",
+        "lastModified": 1798855053,
+        "narHash": "sha256-isPwI6Pixq2lb2egy/Xpox0FppRQI+BKi5h43rfRRt4=",
+        "owner": "higgs-porter-bridges",
         "repo": "strata",
-        "rev": "00c21812c233b6ca7138034522e209e4d20a392a",
+        "rev": "810d5645c6aba4aec5e9da227448b9f942f7e55d",
         "type": "github"
       },
       "original": {
-        "owner": "lgse",
+        "owner": "higgs-porter-bridges",
+        "ref": "feat/build-speedups",
         "repo": "strata",
         "type": "github"
       }
