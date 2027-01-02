@@ -3,6 +3,7 @@
 {
   flake-file.inputs.strata = {
     url = "github:lgse/strata";
+    inputs.nixpkgs.follows = "nixpkgs";
   };
 
   den.aspects.strata = {
@@ -15,11 +16,6 @@
       }:
       {
         imports = [ inputs.strata.nixosModules.default ];
-
-        local.binaryCaches.strata = {
-          url = "https://strata.cachix.org";
-          publicKey = "strata.cachix.org-1:XQpDy5O4pFmh+obrlLbSOyYdUetActO5nHEb6RjitJk=";
-        };
 
         themix.targets.strata = {
           enable = true;
