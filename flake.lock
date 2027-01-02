@@ -288,11 +288,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798555429,
-        "narHash": "sha256-mgHCx1a2RTYRLFiuQWuO19+nYthHKJx2Rey52qURusM=",
+        "lastModified": 1798849361,
+        "narHash": "sha256-ixg31/0hEgLMjFzuee8InpUBLG1/VbXNlZEFldIGF84=",
         "owner": "higgs-porter-bridges",
         "repo": "kiri",
-        "rev": "c33af4f3aed9a7e835cd72d080ed96c91a706ba7",
+        "rev": "c03b918586734bc2b743fa48882bffdeae6b83e3",
         "type": "github"
       },
       "original": {
