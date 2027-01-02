@@ -2,7 +2,7 @@
 
 {
   flake-file.inputs.strata = {
-    url = "github:lgse/strata";
+    url = "github:higgs-porter-bridges/strata/feat/build-speedups";
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
@@ -29,6 +29,15 @@
             previews = false;
             plugins = false;
             rar = false;
+            x11 = false;
+            kdeBlur = false;
+            cpuBoot = false;
+          };
+          build = {
+            lto = false;
+            codegenUnits = 256;
+            optLevel = 2;
+            debug = 0;
           };
           fileChooserPortal.enable = true;
           fileManagerService.enable = true;

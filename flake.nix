@@ -59,7 +59,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     strata = {
-      url = "github:lgse/strata";
+      url = "github:higgs-porter-bridges/strata/feat/build-speedups";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     themix = {
