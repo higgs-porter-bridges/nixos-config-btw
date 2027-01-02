@@ -84,11 +84,11 @@
     },
     "den": {
       "locked": {
-        "lastModified": 1798090916,
-        "narHash": "sha256-xW8PusLOCgb519vA8LCmzI5U3NS48D/7d1Yj8Zi+/hk=",
+        "lastModified": 1798869085,
+        "narHash": "sha256-ro9Of3LIP7S8RoJkQHlHCX+bfBygCRWbaHNpjLHOD+M=",
         "owner": "denful",
         "repo": "den",
-        "rev": "614dec5e4a8633adbc248d909e771a4c097b2380",
+        "rev": "9b4662006f4ff5b9487dedd2176f787b438d3651",
         "type": "github"
       },
       "original": {
@@ -324,11 +324,11 @@
         "systems": "systems_4"
       },
       "locked": {
-        "lastModified": 1798852313,
-        "narHash": "sha256-7sCZAyYnqIVAkIx/MSfJDOewYxaPZpYCM6AcNfOxUDE=",
+        "lastModified": 1798866774,
+        "narHash": "sha256-j31GPWl4Tyz9WfWDKSb5J6Tr+FOHHXODh46CWZZ0WEM=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "9b1e1feb8395e17f4e0acedb60d4ace7e5db21ca",
+        "rev": "04dafa689d251a4fcd2abc9d1d34b6cc4d30d351",
         "type": "github"
       },
       "original": {
@@ -738,11 +738,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798855053,
-        "narHash": "sha256-isPwI6Pixq2lb2egy/Xpox0FppRQI+BKi5h43rfRRt4=",
+        "lastModified": 1798864963,
+        "narHash": "sha256-OvIl6v4zKWx0yKm+oCX9NvKG8UoF7Yj5yLtODiGiQoY=",
         "owner": "higgs-porter-bridges",
         "repo": "strata",
-        "rev": "810d5645c6aba4aec5e9da227448b9f942f7e55d",
+        "rev": "2dece5f2c8dd8837c415d17cbc597df54bccf916",
         "type": "github"
       },
       "original": {
