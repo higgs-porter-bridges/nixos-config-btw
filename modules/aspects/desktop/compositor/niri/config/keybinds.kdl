@@ -133,6 +133,9 @@ binds {
 
     Mod+V { toggle-window-floating; }
 
+    Mod+S { screenshot; }
+    Print { screenshot-window; }
+
     Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
 
     Mod+Shift+E { quit; }

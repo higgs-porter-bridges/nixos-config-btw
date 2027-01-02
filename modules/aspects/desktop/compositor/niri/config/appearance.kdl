@@ -75,6 +75,12 @@ window-rule {
     open-floating true
 }
 
+// Float Satty screenshot annotator windows.
+window-rule {
+    match app-id=r#"^com\.gabm\.satty$"#
+    open-floating true
+}
+
 // Enable on-demand VRR while Longshot is visible.
 window-rule {
     match app-id=r#"^dev\.magicbean\.Longshot$"#

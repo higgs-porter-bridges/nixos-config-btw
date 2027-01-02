@@ -38,17 +38,6 @@
             wl-clipboard-rs
           ];
           text = ''
-            mode="''${1:-region}"
-            case "$mode" in
-              region) action="screenshot" ;;
-              screen) action="screenshot-screen" ;;
-              window) action="screenshot-window" ;;
-              *)
-                echo "unknown screenshot mode: $mode" >&2
-                exit 1
-                ;;
-            esac
-
             runtime_dir="''${XDG_RUNTIME_DIR:-/tmp}"
             pidfile="$runtime_dir/niri-screenshot.pid"
             if [ -f "$pidfile" ]; then
@@ -76,7 +65,7 @@
             exec {stream_fd}< <(niri msg --json event-stream)
             stream_pid=$!
 
-            niri msg action "$action" --send-notification false --path "$tmp"
+            niri msg action screenshot --send-notification false --path "$tmp"
 
             captured=0
             while IFS= read -r -u "$stream_fd" line; do
@@ -144,37 +133,12 @@
           useNautilus = false;
         };
 
-        local.wrappers.niri.settings.binds = {
-          "Mod+S" = {
-            _attrs = {
-              repeat = false;
-              hotkey-overlay-title = "Screenshot region (Satty)";
-            };
-            spawn = [
-              (lib.getExe niriScreenshot)
-              "region"
-            ];
+        local.wrappers.niri.settings.binds."Mod+Shift+S" = {
+          _attrs = {
+            repeat = false;
+            hotkey-overlay-title = "Screenshot region (Satty)";
           };
-          "Mod+Shift+S" = {
-            _attrs = {
-              repeat = false;
-              hotkey-overlay-title = "Screenshot screen (Satty)";
-            };
-            spawn = [
-              (lib.getExe niriScreenshot)
-              "screen"
-            ];
-          };
-          Print = {
-            _attrs = {
-              repeat = false;
-              hotkey-overlay-title = "Screenshot window (Satty)";
-            };
-            spawn = [
-              (lib.getExe niriScreenshot)
-              "window"
-            ];
-          };
+          spawn = [ (lib.getExe niriScreenshot) ];
         };
 
         services.pipewire.enable = true;
