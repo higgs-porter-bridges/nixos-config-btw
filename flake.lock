@@ -268,11 +268,11 @@
         "nixpkgs": "nixpkgs_5"
       },
       "locked": {
-        "lastModified": 1798803016,
-        "narHash": "sha256-4IfzE64rPM2j3QbYBUE8qubRlE3QeAujQ7ub9fOmHc4=",
+        "lastModified": 1798897563,
+        "narHash": "sha256-m/0tzW5MJQFjfnPTBS+jinSqMCq2BULMDqJzb+9zVCE=",
         "owner": "numtide",
         "repo": "iets",
-        "rev": "284b28d8919773ac3ec0fe2f87f7a7c4f3ce955f",
+        "rev": "8bc5c3e7eda6b62fb2d6273cf0c65b8f87576f7c",
         "type": "github"
       },
       "original": {
@@ -324,11 +324,11 @@
         "systems": "systems_4"
       },
       "locked": {
-        "lastModified": 1798866774,
-        "narHash": "sha256-j31GPWl4Tyz9WfWDKSb5J6Tr+FOHHXODh46CWZZ0WEM=",
+        "lastModified": 1798889785,
+        "narHash": "sha256-KoGdUy7yhind5iGxERfzWf0Xg4O/xy1XyJ5m445ZOnk=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "04dafa689d251a4fcd2abc9d1d34b6cc4d30d351",
+        "rev": "63ee6d990d1cd28e4c58f75ae83eaee81b8895e7",
         "type": "github"
       },
       "original": {
@@ -340,11 +340,11 @@
     "mpv-youtube-layout": {
       "flake": false,
       "locked": {
-        "lastModified": 1798477777,
-        "narHash": "sha256-z0n08r8Gk9YhzEdIMMQFIBQGV/eXl9eZhhiKNUXZztw=",
+        "lastModified": 1798900532,
+        "narHash": "sha256-LoXPyl85BxB6Ih97UkUcm/GmjkY3ZoxCGOXcMQSy48k=",
         "owner": "Camren584",
         "repo": "mpv-youtube-layout",
-        "rev": "6b6f89ff434f5918fbe5efcc904a6a29ac3c4cd5",
+        "rev": "f414a16df7927960bf3724120c9e7d3d4bed9643",
         "type": "github"
       },
       "original": {
@@ -738,16 +738,15 @@
         ]
       },
       "locked": {
-        "lastModified": 1798864963,
-        "narHash": "sha256-OvIl6v4zKWx0yKm+oCX9NvKG8UoF7Yj5yLtODiGiQoY=",
-        "owner": "higgs-porter-bridges",
+        "lastModified": 1798908609,
+        "narHash": "sha256-Fwypo0GqAVBzYVgo23QhhnYUcuLkRvR9u2NwjSOk9z8=",
+        "owner": "lgse",
         "repo": "strata",
-        "rev": "2dece5f2c8dd8837c415d17cbc597df54bccf916",
+        "rev": "c3f5616046ebedb830cc4990713cdbd589010304",
         "type": "github"
       },
       "original": {
-        "owner": "higgs-porter-bridges",
-        "ref": "feat/build-speedups",
+        "owner": "lgse",
         "repo": "strata",
         "type": "github"
       }
